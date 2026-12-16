@@ -77,3 +77,22 @@ footer a{color:var(--gold)}
 
 .side{display:grid;gap:14px;justify-items:center}.biglogo{width:min(260px,70%);height:auto}.side .facts{width:100%}
 @media(max-width:700px){.biglogo{width:min(200px,60%)}}
+
+/* bulk sourcing */
+html{scroll-padding-top:80px}
+.announce{padding:10px max(4vw,14px);background:var(--gold);color:var(--em2);font-size:15px;text-align:center}
+.announce a{display:inline-block;margin-left:6px;color:var(--em2);font-weight:700}
+.bulk{font-size:13px;line-height:1.35;padding:4px 0}
+.sourcing{background:linear-gradient(135deg,var(--em),var(--em2));color:#d9ebe2}
+.sourcing .inner{max-width:1280px;margin:0 auto;padding:clamp(36px,5vw,68px) max(5vw,16px)}
+.sourcing h2{font-size:clamp(26px,3.4vw,38px);color:#fff;max-width:26ch;margin-bottom:14px}
+.sourcing h3{font:700 20px Georgia,serif;color:#fff;margin:0 0 12px}
+.sourcing .lead{font-size:18px;margin:0 0 28px}
+.offers{list-style:none;margin:0 0 32px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.offers li{padding-top:14px;border-top:2px solid var(--gold)}
+.offers b{display:block;color:var(--gold);font-size:18px;margin-bottom:4px}
+.times{margin:0 0 28px;display:grid;gap:12px;max-width:80ch}
+.times div{display:grid;grid-template-columns:110px 1fr;gap:12px}
+.times dt{color:var(--gold);font-weight:700}.times dd{margin:0}.times b{color:#fff}
+.sourcing .btn{text-align:center;padding:10px 22px}
+@media(max-width:1000px){html{scroll-padding-top:150px}.top{flex-wrap:wrap;row-gap:0}.cartbtn{margin-left:auto}.top nav{display:flex;order:3;width:100%;margin:0;flex-wrap:wrap;gap:0 18px}.top nav a{flex:none;white-space:nowrap;padding:8px 0}.times div{grid-template-columns:1fr;gap:2px}}

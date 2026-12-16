@@ -21,7 +21,8 @@ function renderGrid() {
     <article class="card">
       <div class="ph" data-name="${esc(p.name)}">${p.img ? `<img loading="lazy" referrerpolicy="no-referrer" alt="${esc(p.name)}" src="${IMG}${esc(p.img)}_460x460q100.jpg_.webp">` : esc(p.name)}</div>
       <div class="cb"><span class="cat">${esc(p.cat)}</span><span class="nm">${esc(p.name)}</span>
-        <span class="pr">${money(ghs(p.cny))}</span>${p.sold ? `<span class="sold">${esc(p.sold)} sold</span>` : ""}
+        <span class="pr">${money(ghs(p.cny))}</span>${p.sold ? `<span class="sold">${esc(p.sold)} sold by supplier on 1688</span>` : ""}
+        ${S.whatsappNumber ? `<a class="bulk" href="${esc(wa(`Hello RichClan Mall, I would like wholesale pricing for: ${p.name}`))}" target="_blank" rel="noopener">Buying in bulk? Ask for wholesale pricing</a>` : ""}
         <button class="btn add" data-add="${p.id}">Add to cart</button></div>
     </article>`).join("");
   $("empty").hidden = list.length > 0;
@@ -88,6 +89,9 @@ $("reqForm").addEventListener("submit", (e) => {
   if (link) window.open(link, "_blank", "noopener");
   else alert("WhatsApp number is not set yet. Please try again soon.");
 });
+
+// ---- bulk sourcing consultation ----
+$("bulkBtn").href = wa("Hello RichClan Mall, I would like to book a bulk sourcing consultation.\n\n1. My niche or products: \n2. My estimated budget (GHS or USD): \n3. Air cargo (7 to 14 business days) or sea cargo (45 to 60 days): \n4. My location in Ghana: ") || "#sourcing";
 
 // ---- footer and boot ----
 $("hours").textContent = S.collection.hours;
