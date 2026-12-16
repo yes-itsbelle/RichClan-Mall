@@ -45,7 +45,6 @@ window.PRODUCTS = [
   { id: 1029537896171, cat: "Hair & Braids", name: "French curl loose-wave braiding hair, 24 in", cny: 4.45, sold: "5,100+", img: "O1CN01GwXYtT1vKaVzUHNaI_!!2215600706154-0-cib.jpg" },
   { id: 878645852104, cat: "Wigs", name: "Body-wave lace front wig, synthetic", cny: 22, sold: "1,100+", img: "O1CN01D5OwbB2NMhUIOLHxT_!!2217489979949-0-cib.jpg" },
   { id: 1081556367909, cat: "Wigs", name: "Afro curly human-hair lace wig", cny: 95, sold: "100+", img: "O1CN01MldniWMbbUD1IZ84_!!2222812494442-0-cib.jpg" },
-  { id: 895083900190, cat: "Women's Bags", name: "Vintage print handbag", cny: 11.5, sold: "10,000+", img: "O1CN01MUx6Oo1ailVdY1N0z_!!2219385143364-0-cib.jpg" },
   { id: 988392377414, cat: "Women's Bags", name: "Commuter tote bag", cny: 13.2, sold: "3,900+", img: "O1CN01It8Hxp1rLj0Z59Beb_!!2214664545615-0-cib.jpg" },
   { id: 921318423046, cat: "Women's Bags", name: "Large casual tote", cny: 12.4, sold: "", img: "O1CN01GDevgZ1j0dnuG0Xt6_!!2218796004486-0-cib.jpg" },
   { id: 1038267730534, cat: "Women's Bags", name: "Lightweight handbag", cny: 15, sold: "", img: "O1CN010WXcTf1X6LQNygWru_!!2209708732874-0-cib.jpg" },
