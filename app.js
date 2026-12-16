@@ -11,17 +11,18 @@ try { cart = JSON.parse(localStorage.getItem("rc_cart") || "[]").filter((l) => P
 const save = () => { try { localStorage.setItem("rc_cart", JSON.stringify(cart)); } catch (e) {} };
 
 // ---- shop ----
+const dept = (p) => S.departments[p.cat] || p.cat;
 function renderChips() {
-  const cats = ["All", ...new Set(P.map((p) => p.cat))];
+  const cats = ["All", ...new Set(P.map(dept))];
   $("chips").innerHTML = cats.map((c) => `<button class="chip" aria-pressed="${c === cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
 }
 function renderGrid() {
-  const list = P.filter((p) => (cat === "All" || p.cat === cat) && p.name.toLowerCase().includes(q));
+  const list = P.filter((p) => (cat === "All" || dept(p) === cat) && p.name.toLowerCase().includes(q));
   $("grid").innerHTML = list.map((p) => `
     <article class="card">
-      <div class="ph" data-name="${esc(p.name)}">${p.img ? `<img loading="lazy" referrerpolicy="no-referrer" alt="${esc(p.name)}" src="${IMG}${esc(p.img)}_460x460q100.jpg_.webp">` : esc(p.name)}</div>
+      <div class="ph" data-name="${esc(p.name)}">${p.img || p.photo ? `<img loading="lazy" referrerpolicy="no-referrer" alt="${esc(p.name)}" src="${p.photo ? esc(p.photo) : `${IMG}${esc(p.img)}_460x460q100.jpg_.webp`}">` : esc(p.name)}</div>
       <div class="cb"><span class="cat">${esc(p.cat)}</span><span class="nm">${esc(p.name)}</span>
-        <span class="pr">${money(ghs(p.cny))}</span>${p.sold ? `<span class="sold">${esc(p.sold)} sold by supplier on 1688</span>` : ""}
+        <span class="pr">${money(ghs(p.cny))}</span>${p.sold ? `<span class="sold">${esc(p.sold)} sold by supplier on 1688</span>` : ""}${p.min > 1 ? `<span class="sold">Supplier minimum: ${p.min} pieces</span>` : ""}
         ${S.whatsappNumber ? `<a class="bulk" href="${esc(wa(`Hello RichClan Mall, I would like wholesale pricing for: ${p.name}`))}" target="_blank" rel="noopener">Buying in bulk? Ask for wholesale pricing</a>` : ""}
         <button class="btn add" data-add="${p.id}">Add to cart</button></div>
     </article>`).join("");
@@ -59,6 +60,8 @@ function renderCart() {
     <p class="hint">Shipping and any customs duty are not included. We quote them once your items are on the way. Air is faster; Sea is cheaper for bulky items.</p>
     <form id="co" class="form"><label>Your name<input id="cn" required autocomplete="name"></label>
       <label>Your phone number<input id="cp" required type="tel" autocomplete="tel"></label>
+      <label>How will you get your order?<select id="cg" required><option value="">Choose one</option>${S.locations.map((l) => `<option>Collect at ${esc(l.name)}</option>`).join("")}<option value="Delivery">Delivery (ask us for the fee)</option></select></label>
+      <label id="townBox" hidden>Your town and area<input id="ct"></label>
       <button class="btn gold" type="submit">Place order</button></form><div id="result"></div>`;
 }
 $("cartBody").addEventListener("click", (e) => {
@@ -69,12 +72,14 @@ $("cartBody").addEventListener("click", (e) => {
   else return;
   save(); renderCart();
 });
-$("cartBody").addEventListener("change", (e) => { if (e.target.dataset.s) { cart[Number(e.target.dataset.s)].ship = e.target.value; save(); } });
+$("cartBody").addEventListener("change", (e) => {
+  if (e.target.id === "cg") { const d = e.target.value === "Delivery"; $("townBox").hidden = !d; $("ct").required = d; return; }
+  if (e.target.dataset.s) { cart[Number(e.target.dataset.s)].ship = e.target.value; save(); } });
 $("cartBody").addEventListener("submit", (e) => {
   e.preventDefault();
   const d = new Date(), code = `RC-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${Math.floor(100 + Math.random() * 900)}`;
   const lines = cart.map((l) => { const p = P.find((x) => x.id === l.id); return `- ${p.name} x${l.qty} (${l.ship}) ${money(ghs(p.cny) * l.qty)}`; }).join("\n");
-  const msg = `New order ${code}\nName: ${$("cn").value}\nPhone: ${$("cp").value}\n${lines}\nItems total: ${money(total())}\n(Shipping quoted separately)`;
+  const msg = `New order ${code}\nName: ${$("cn").value}\nPhone: ${$("cp").value}\n${$("cg").value === "Delivery" ? `Delivery to: ${$("ct").value}` : $("cg").value}\n${lines}\nItems total: ${money(total())}\n(Shipping quoted separately)`;
   const link = wa(msg), pay = S.momoNumber ? `Send <b>${money(total())}</b> by Mobile Money to <b>${esc(S.momoNumber)}</b>${S.momoName ? ` (${esc(S.momoName)})` : ""}. Use <code>${code}</code> as the reference.` : `Payment details will be sent to you on WhatsApp. Quote <code>${code}</code>.`;
   $("result").innerHTML = `<div class="done"><p>Your order code is <code>${code}</code></p><p>${pay}</p>
     ${link ? `<a class="btn gold" href="${link}" target="_blank" rel="noopener">Send order on WhatsApp</a>` : `<p><b>WhatsApp number not set yet.</b> Copy this message and send it to us:</p><pre style="white-space:pre-wrap">${esc(msg)}</pre>`}
@@ -94,8 +99,9 @@ $("reqForm").addEventListener("submit", (e) => {
 $("bulkBtn").href = wa("Hello RichClan Mall, I would like to book a bulk sourcing consultation.\n\n1. My niche or products: \n2. My estimated budget (GHS or USD): \n3. Air cargo (7 to 14 business days) or sea cargo (45 to 60 days): \n4. My location in Ghana: ") || "#sourcing";
 
 // ---- footer and boot ----
-$("hours").textContent = S.collection.hours;
-$("where").textContent = S.collection.place; $("hours2").textContent = S.collection.hours;
+$("hours").textContent = $("hours2").textContent = $("hours3").textContent = S.hours;
+$("where").innerHTML = S.locations.map((l) => esc(l.name)).join("<br>");
+$("places").innerHTML = S.locations.map((l) => `<li><b>${esc(l.name)}</b>${esc(l.detail)}</li>`).join("");
 $("contact").innerHTML = S.whatsappNumber ? `<a href="https://wa.me/${esc(S.whatsappNumber)}">Chat on WhatsApp</a>` : "WhatsApp: coming soon";
 renderChips(); renderGrid(); renderCart();
 }

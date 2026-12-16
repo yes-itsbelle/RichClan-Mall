@@ -5,15 +5,27 @@
 
 window.SETTINGS = {
   shopName: "RichClan Mall",
-  // CNY -> GHS rate. The admin sets this by hand. PLACEHOLDER: replace with the real rate.
-  rate: 1.7,
+  // Cedis for 1 yuan. Edwin's rate is 0.4 yuan for 1 cedi (Dec 2026), and 1 / 0.4 = 2.5.
+  rate: 2.5,
   // Markup added on top of the converted price. PLACEHOLDER: replace with the real percentage.
   markupPercent: 20,
   // WhatsApp number in international format, digits only. MoMo number as customers will type it.
   whatsappNumber: "233242530522",
   momoNumber: "0242530522",
   momoName: "Edwin Acquah",
-  collection: { place: "Kaneshie, Accra", hours: "Monday to Saturday, 8am to 6pm" }
+  hours: "Monday to Sunday, 10am to 6pm",
+  locations: [
+    { name: "Kaneshie, Accra", detail: "" },
+    { name: "Fijai, Takoradi", detail: "Fijai Hills, close to Archbishop Porter Girls SHS" }
+  ],
+  // Which department each product group (cat) belongs to. Only departments with items are shown.
+  departments: {
+    "Hair & Braids": "Beauty, Hair & Personal Care",
+    "Wigs": "Beauty, Hair & Personal Care",
+    "Women's Bags": "Fashion, Apparel & Footwear",
+    "Phone Accessories": "Consumer Electronics & Gadgets",
+    "Car Accessories": "Automotive Parts & Accessories"
+  }
 };
 
 // cny = 1688 price in yuan (lowest listed price). img = 1688 photo file name (optional).
@@ -36,5 +48,8 @@ window.PRODUCTS = [
   { id: 861049482210, cat: "Women's Bags", name: "Small satchel bag", cny: 7.25, sold: "", img: "O1CN01gkCrRR1HjF68H2oJq_!!2047230793-0-cib.jpg" },
   { id: 735353578254, cat: "Phone Accessories", name: "Magnetic frosted iPhone case", cny: 9, sold: "18,000+", img: "O1CN01lAdPke1OFCTM0qUJK_!!3872131675-0-cib.jpg" },
   { id: 1069989295758, cat: "Phone Accessories", name: "Glitter iPhone case with metal lens stand", cny: 11.5, sold: "3,000+", img: "O1CN01k3sMDzuxgqE2vH2e_!!3872131675-0-cib.jpg" },
-  { id: 768952156088, cat: "Phone Accessories", name: "Shockproof glitter iPhone case with stand", cny: 8.5, sold: "7,300+", img: "O1CN01LTvPYZ1OFCVPUGDru_!!3872131675-0-cib.jpg" }
+  { id: 768952156088, cat: "Phone Accessories", name: "Shockproof glitter iPhone case with stand", cny: 8.5, sold: "7,300+", img: "O1CN01LTvPYZ1OFCVPUGDru_!!3872131675-0-cib.jpg" },
+  // From Alibaba.com (16 Dec 2026), priced in yuan. photo = full link. min = supplier minimum order.
+  { id: 1601152902455, cat: "Car Accessories", name: "Magnetic air vent phone holder, rotating", cny: 10.02, sold: "", min: 1, photo: "https://s.alicdn.com/@sc04/kf/H188d10ae7a974b97b0559a1ae46d3721s.jpg_460x460.jpg" },
+  { id: 1601883097671, cat: "Car Accessories", name: "Adjustable magnetic car phone holder, zinc alloy", cny: 24.04, sold: "", min: 5, photo: "https://s.alicdn.com/@sc04/kf/H371af028363c455a9b84e1f43f9ff77cs.jpg_460x460.jpg" }
 ];

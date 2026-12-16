@@ -96,3 +96,12 @@ html{scroll-padding-top:80px}
 .times dt{color:var(--gold);font-weight:700}.times dd{margin:0}.times b{color:#fff}
 .sourcing .btn{text-align:center;padding:10px 22px}
 @media(max-width:1000px){html{scroll-padding-top:150px}.top{flex-wrap:wrap;row-gap:0}.cartbtn{margin-left:auto}.top nav{display:flex;order:3;width:100%;margin:0;flex-wrap:wrap;gap:0 18px}.top nav a{flex:none;white-space:nowrap;padding:8px 0}.times div{grid-template-columns:1fr;gap:2px}}
+
+/* collection and delivery */
+.form select{font:16px system-ui;min-height:44px;padding:10px 12px;border:1px solid #c9c5b2;border-radius:10px;background:#fff;color:var(--ink);width:100%}
+.form label[hidden]{display:none}
+.getit{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:32px;margin-top:36px}
+.getit h3{font:700 22px Georgia,serif;margin:0 0 12px}
+.getit p{margin:0 0 12px;max-width:60ch}
+.places{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
+.places b{display:block}
