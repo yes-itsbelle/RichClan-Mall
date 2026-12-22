@@ -52,8 +52,8 @@ window.SETTINGS = {
 // Photos load from 1688 for now; the site shows a placeholder if a photo fails.
 window.PRODUCTS = [
   { id: 101, cat: "Tools", name: "499-piece tool set in a trolley case", cny: 280, sold: "", min: 1, img: "O1CN01ClP7gN1S29ielf8AE_!!2212894292188-0-cib.jpg" },
-  { id: 102, cat: "Kitchen", name: "Stainless steel cookware set", cny: 116, from: true, sold: "", min: 4, unit: "sets", img: "O1CN01MBfoCp1ONRY3fmRP5_!!2211637681693-0-cib.jpg" },
-  { id: 103, cat: "Kitchen", name: "Stainless steel bread box and storage canister", cny: 98, sold: "", min: 4, img: "O1CN01Ouj0Eo1ONRY0yFGJY_!!2211637681693-0-cib.jpg" },
+  { id: 102, cat: "Kitchen", name: "Stainless steel cookware set, 3 pots with lids", cny: 116, from: true, sold: "", min: 4, unit: "sets", img: "O1CN011H4KVR1ONRY34PR2r_!!2211637681693-0-cib.jpg" },
+  { id: 103, cat: "Kitchen", name: "Bread box and canister set, 4 pieces", cny: 98, sold: "", min: 4, unit: "sets", img: "O1CN01Ouj0Eo1ONRY0yFGJY_!!2211637681693-0-cib.jpg" },
   { id: 104, cat: "Musical Instruments", name: "Alto saxophone, black and gold", cny: 950, sold: "", min: 1, img: "O1CN01jL6Gh11EP8xGU40IU_!!2221175120343-0-cib.jpg" },
   { id: 105, cat: "Musical Instruments", name: "Adult 5-piece drum set", cny: 1250, sold: "", min: 1, img: "O1CN01oo1q9a1fODodoicAG_!!2222291213996-0-cib.jpg" },
   { id: 106, cat: "Musical Instruments", name: "Beginner 5-piece drum set", cny: 680, sold: "", min: 1, img: "O1CN01fuNNVc1fODpmdF0hR_!!2222291213996-0-cib.jpg" },
