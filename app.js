@@ -5,10 +5,13 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&
 const ghs = (cny) => Math.ceil(cny * S.rate * (1 + S.markupPercent / 100));
 const money = (n) => "GH¢" + n.toLocaleString("en-GH");
 const from = (p) => (p.from ? "From " : "");
+const minQty = (p) => p.min || 1;
+const units = (p) => `${minQty(p)} ${p.unit || "pieces"}`;
 const IMG = "https://cbu01.alicdn.com/img/ibank/";
 let cat = "All", q = "", cart = [];
 
 try { cart = JSON.parse(localStorage.getItem("rc_cart") || "[]").filter((l) => P.some((p) => p.id === l.id)); } catch (e) { cart = []; }
+cart.forEach((l) => { l.qty = Math.max(l.qty, minQty(P.find((p) => p.id === l.id))); });
 const save = () => { try { localStorage.setItem("rc_cart", JSON.stringify(cart)); } catch (e) {} };
 
 // ---- shop ----
@@ -17,6 +20,7 @@ function renderChips() {
   const cats = ["All", ...new Set([...S.departmentOrder, ...P.map(dept)])];
   $("chips").innerHTML = cats.map((c) => `<button class="chip" aria-pressed="${c === cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
 }
+const addLabel = (p) => (minQty(p) > 1 ? `Add ${minQty(p)} to cart` : "Add to cart");
 function renderGrid() {
   const rank = (p) => S.departmentOrder.indexOf(dept(p));
   const list = P.filter((p) => (cat === "All" || dept(p) === cat) && p.name.toLowerCase().includes(q)).sort((a, b) => rank(a) - rank(b));
@@ -24,9 +28,9 @@ function renderGrid() {
     <article class="card">
       <div class="ph" data-name="${esc(p.name)}">${p.img || p.photo ? `<img loading="lazy" referrerpolicy="no-referrer" alt="${esc(p.name)}" src="${p.photo ? esc(p.photo) : `${IMG}${esc(p.img)}_460x460q100.jpg_.webp`}">` : esc(p.name)}</div>
       <div class="cb"><span class="cat">${esc(p.cat)}</span><span class="nm">${esc(p.name)}</span>
-        <span class="pr">${from(p)}${money(ghs(p.cny))}</span>${p.sold ? `<span class="sold">${esc(p.sold)} sold by supplier on 1688</span>` : ""}${p.min > 1 ? `<span class="sold">Supplier minimum: ${p.min} ${p.unit || "pieces"}</span>` : ""}${p.from ? `<span class="sold">Price depends on the version. We confirm it on WhatsApp.</span>` : ""}
+        <span class="pr">${from(p)}${money(ghs(p.cny))}</span>${p.min > 1 ? `<span class="sold">Supplier minimum: ${units(p)}</span>` : ""}${p.from ? `<span class="sold">Price depends on the version. We confirm it on WhatsApp.</span>` : ""}
         ${S.whatsappNumber ? `<a class="bulk" href="${esc(wa(`Hello RichClan Mall, I would like wholesale pricing for: ${p.name}`))}" target="_blank" rel="noopener">Buying in bulk? Ask for wholesale pricing</a>` : ""}
-        <button class="btn add" data-add="${p.id}">Add to cart</button></div>
+        <button class="btn add" data-add="${p.id}">${addLabel(p)}</button></div>
     </article>`).join("");
   $("empty").hidden = list.length > 0;
   for (const img of $("grid").querySelectorAll("img")) img.addEventListener("error", () => { img.parentElement.textContent = img.parentElement.dataset.name; });
@@ -36,8 +40,9 @@ $("search").addEventListener("input", (e) => { q = e.target.value.trim().toLower
 $("grid").addEventListener("click", (e) => {
   const b = e.target.closest("[data-add]"); if (!b) return;
   const id = Number(b.dataset.add), l = cart.find((x) => x.id === id);
-  if (l) l.qty++; else cart.push({ id, qty: 1, ship: "Air" });
-  save(); renderCart(); b.textContent = "Added"; setTimeout(() => (b.textContent = "Add to cart"), 900);
+  const p = P.find((x) => x.id === id);
+  if (l) l.qty++; else cart.push({ id, qty: minQty(p), ship: "Air" });
+  save(); renderCart(); b.textContent = "Added"; setTimeout(() => (b.textContent = addLabel(p)), 900);
 });
 
 // ---- cart ----
@@ -56,9 +61,9 @@ function renderCart() {
   $("cartBody").innerHTML = cart.map((l, i) => { const p = P.find((x) => x.id === l.id); return `
     <div class="line"><span class="nm">${esc(p.name)}</span><span class="pr">${from(p)}${money(ghs(p.cny) * l.qty)}</span>
       <div class="ctl">
-        <span class="qty"><button data-q="${i}:-1" aria-label="Fewer">&minus;</button><span>${l.qty}</span><button data-q="${i}:1" aria-label="More">+</button></span>
+        <span class="qty"><button data-q="${i}:-1" aria-label="Fewer"${l.qty <= minQty(p) ? " disabled" : ""}>&minus;</button><span>${l.qty}</span><button data-q="${i}:1" aria-label="More">+</button></span>
         <label>Ship by <select data-s="${i}"><option${l.ship === "Air" ? " selected" : ""}>Air</option><option${l.ship === "Sea" ? " selected" : ""}>Sea</option></select></label>
-        <button class="rm" data-r="${i}">Remove</button></div></div>`; }).join("") + `
+        <button class="rm" data-r="${i}">Remove</button></div>${minQty(p) > 1 ? `<span class="hint">Supplier minimum: ${units(p)}</span>` : ""}</div>`; }).join("") + `
     <div class="tot"><span>Items total</span><span>${from({ from: unsure() })}${money(total())}</span></div>
     <p class="hint">Shipping and any customs duty are not included. We quote them once your items are on the way. Air is faster; Sea is cheaper for bulky items.</p>
     <form id="co" class="form"><label>Your name<input id="cn" required autocomplete="name"></label>
@@ -70,7 +75,7 @@ function renderCart() {
 $("cartBody").addEventListener("click", (e) => {
   const t = e.target;
   if (t.id === "goShop") return open(false);
-  if (t.dataset.q) { const [i, d] = t.dataset.q.split(":").map(Number); cart[i].qty += d; if (cart[i].qty < 1) cart.splice(i, 1); }
+  if (t.dataset.q) { const [i, d] = t.dataset.q.split(":").map(Number); cart[i].qty = Math.max(minQty(P.find((p) => p.id === cart[i].id)), cart[i].qty + d); }
   else if (t.dataset.r) cart.splice(Number(t.dataset.r), 1);
   else return;
   save(); renderCart();
