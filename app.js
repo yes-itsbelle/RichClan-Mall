@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const ghs = (cny) => Math.ceil(cny * S.rate * (1 + S.markupPercent / 100));
 const money = (n) => "GH¢" + n.toLocaleString("en-GH");
+const from = (p) => (p.from ? "From " : "");
 const IMG = "https://cbu01.alicdn.com/img/ibank/";
 let cat = "All", q = "", cart = [];
 
@@ -13,16 +14,17 @@ const save = () => { try { localStorage.setItem("rc_cart", JSON.stringify(cart))
 // ---- shop ----
 const dept = (p) => S.departments[p.cat] || p.cat;
 function renderChips() {
-  const cats = ["All", ...new Set(P.map(dept))];
+  const cats = ["All", ...new Set([...S.departmentOrder, ...P.map(dept)])];
   $("chips").innerHTML = cats.map((c) => `<button class="chip" aria-pressed="${c === cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("");
 }
 function renderGrid() {
-  const list = P.filter((p) => (cat === "All" || dept(p) === cat) && p.name.toLowerCase().includes(q));
+  const rank = (p) => S.departmentOrder.indexOf(dept(p));
+  const list = P.filter((p) => (cat === "All" || dept(p) === cat) && p.name.toLowerCase().includes(q)).sort((a, b) => rank(a) - rank(b));
   $("grid").innerHTML = list.map((p) => `
     <article class="card">
       <div class="ph" data-name="${esc(p.name)}">${p.img || p.photo ? `<img loading="lazy" referrerpolicy="no-referrer" alt="${esc(p.name)}" src="${p.photo ? esc(p.photo) : `${IMG}${esc(p.img)}_460x460q100.jpg_.webp`}">` : esc(p.name)}</div>
       <div class="cb"><span class="cat">${esc(p.cat)}</span><span class="nm">${esc(p.name)}</span>
-        <span class="pr">${money(ghs(p.cny))}</span>${p.sold ? `<span class="sold">${esc(p.sold)} sold by supplier on 1688</span>` : ""}${p.min > 1 ? `<span class="sold">Supplier minimum: ${p.min} pieces</span>` : ""}
+        <span class="pr">${from(p)}${money(ghs(p.cny))}</span>${p.sold ? `<span class="sold">${esc(p.sold)} sold by supplier on 1688</span>` : ""}${p.min > 1 ? `<span class="sold">Supplier minimum: ${p.min} ${p.unit || "pieces"}</span>` : ""}${p.from ? `<span class="sold">Price depends on the version. We confirm it on WhatsApp.</span>` : ""}
         ${S.whatsappNumber ? `<a class="bulk" href="${esc(wa(`Hello RichClan Mall, I would like wholesale pricing for: ${p.name}`))}" target="_blank" rel="noopener">Buying in bulk? Ask for wholesale pricing</a>` : ""}
         <button class="btn add" data-add="${p.id}">Add to cart</button></div>
     </article>`).join("");
@@ -45,22 +47,23 @@ $("closeCart").onclick = () => open(false);
 $("scrim").onclick = () => open(false);
 document.addEventListener("keydown", (e) => { if (e.key === "Escape") open(false); });
 const total = () => cart.reduce((s, l) => s + ghs(P.find((p) => p.id === l.id).cny) * l.qty, 0);
+const unsure = () => cart.some((l) => P.find((p) => p.id === l.id).from);
 const wa = (text) => S.whatsappNumber ? `https://wa.me/${S.whatsappNumber}?text=${encodeURIComponent(text)}` : "";
 
 function renderCart() {
   $("cartCount").textContent = cart.reduce((s, l) => s + l.qty, 0);
   if (!cart.length) { $("cartBody").innerHTML = `<p>Your cart is empty.</p><a class="btn" href="#shop" id="goShop">Browse items</a>`; return; }
   $("cartBody").innerHTML = cart.map((l, i) => { const p = P.find((x) => x.id === l.id); return `
-    <div class="line"><span class="nm">${esc(p.name)}</span><span class="pr">${money(ghs(p.cny) * l.qty)}</span>
+    <div class="line"><span class="nm">${esc(p.name)}</span><span class="pr">${from(p)}${money(ghs(p.cny) * l.qty)}</span>
       <div class="ctl">
         <span class="qty"><button data-q="${i}:-1" aria-label="Fewer">&minus;</button><span>${l.qty}</span><button data-q="${i}:1" aria-label="More">+</button></span>
         <label>Ship by <select data-s="${i}"><option${l.ship === "Air" ? " selected" : ""}>Air</option><option${l.ship === "Sea" ? " selected" : ""}>Sea</option></select></label>
         <button class="rm" data-r="${i}">Remove</button></div></div>`; }).join("") + `
-    <div class="tot"><span>Items total</span><span>${money(total())}</span></div>
+    <div class="tot"><span>Items total</span><span>${from({ from: unsure() })}${money(total())}</span></div>
     <p class="hint">Shipping and any customs duty are not included. We quote them once your items are on the way. Air is faster; Sea is cheaper for bulky items.</p>
     <form id="co" class="form"><label>Your name<input id="cn" required autocomplete="name"></label>
       <label>Your phone number<input id="cp" required type="tel" autocomplete="tel"></label>
-      <label>How will you get your order?<select id="cg" required><option value="">Choose one</option>${S.locations.map((l) => `<option>Collect at ${esc(l.name)}</option>`).join("")}<option value="Delivery">Delivery (ask us for the fee)</option></select></label>
+      <label>How will you get your order?<select id="cg" required><option value="">Choose one</option>${S.locations.map((l) => `<option>Collect at ${esc(l.name)}</option>`).join("")}<option value="Delivery">Delivery (transport service fee applies)</option></select></label>
       <label id="townBox" hidden>Your town and area<input id="ct"></label>
       <button class="btn gold" type="submit">Place order</button></form><div id="result"></div>`;
 }
@@ -78,9 +81,9 @@ $("cartBody").addEventListener("change", (e) => {
 $("cartBody").addEventListener("submit", (e) => {
   e.preventDefault();
   const d = new Date(), code = `RC-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${Math.floor(100 + Math.random() * 900)}`;
-  const lines = cart.map((l) => { const p = P.find((x) => x.id === l.id); return `- ${p.name} x${l.qty} (${l.ship}) ${money(ghs(p.cny) * l.qty)}`; }).join("\n");
-  const msg = `New order ${code}\nName: ${$("cn").value}\nPhone: ${$("cp").value}\n${$("cg").value === "Delivery" ? `Delivery to: ${$("ct").value}` : $("cg").value}\n${lines}\nItems total: ${money(total())}\n(Shipping quoted separately)`;
-  const link = wa(msg), pay = S.momoNumber ? `Send <b>${money(total())}</b> by Mobile Money to <b>${esc(S.momoNumber)}</b>${S.momoName ? ` (${esc(S.momoName)})` : ""}. Use <code>${code}</code> as the reference.` : `Payment details will be sent to you on WhatsApp. Quote <code>${code}</code>.`;
+  const lines = cart.map((l) => { const p = P.find((x) => x.id === l.id); return `- ${p.name} x${l.qty} (${l.ship}) ${from(p)}${money(ghs(p.cny) * l.qty)}`; }).join("\n");
+  const msg = `New order ${code}\nName: ${$("cn").value}\nPhone: ${$("cp").value}\n${$("cg").value === "Delivery" ? `Delivery to: ${$("ct").value}` : $("cg").value}\n${lines}\nItems total: ${from({ from: unsure() })}${money(total())}\n${unsure() ? "Please confirm the final price before I pay.\n" : ""}(Shipping quoted separately)`;
+  const link = wa(msg), pay = unsure() ? `Some prices depend on the version. Please wait for us to confirm your total on WhatsApp <b>before you pay</b>. Your payment reference will be <code>${code}</code>.` : S.momoNumber ? `Send <b>${money(total())}</b> by Mobile Money to <b>${esc(S.momoNumber)}</b>${S.momoName ? ` (${esc(S.momoName)})` : ""}. Use <code>${code}</code> as the reference.` : `Payment details will be sent to you on WhatsApp. Quote <code>${code}</code>.`;
   $("result").innerHTML = `<div class="done"><p>Your order code is <code>${code}</code></p><p>${pay}</p>
     ${link ? `<a class="btn gold" href="${link}" target="_blank" rel="noopener">Send order on WhatsApp</a>` : `<p><b>WhatsApp number not set yet.</b> Copy this message and send it to us:</p><pre style="white-space:pre-wrap">${esc(msg)}</pre>`}
     <p class="hint">Your order is only confirmed once we reply on WhatsApp.</p></div>`;

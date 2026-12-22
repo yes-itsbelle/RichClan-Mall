@@ -7,8 +7,8 @@ window.SETTINGS = {
   shopName: "RichClan Mall",
   // Cedis for 1 yuan. Edwin's rate is 0.4 yuan for 1 cedi (Dec 2026), and 1 / 0.4 = 2.5.
   rate: 2.5,
-  // Markup added on top of the converted price. PLACEHOLDER: replace with the real percentage.
-  markupPercent: 20,
+  // Extra markup on top of the converted price. The price is yuan / 0.4, so none.
+  markupPercent: 0,
   // WhatsApp number in international format, digits only. MoMo number as customers will type it.
   whatsappNumber: "233242530522",
   momoNumber: "0242530522",
@@ -18,8 +18,22 @@ window.SETTINGS = {
     { name: "Kaneshie, Accra", detail: "" },
     { name: "Fijai, Takoradi", detail: "Fijai Hills, close to Archbishop Porter Girls SHS" }
   ],
-  // Which department each product group (cat) belongs to. Only departments with items are shown.
+  // Departments in the order shown. All are listed, even with no items yet.
+  departmentOrder: [
+    "Automotive Parts & Accessories",
+    "Home, Kitchen & Living",
+    "Musical Instruments & Audio",
+    "Consumer Electronics & Gadgets",
+    "Fashion, Apparel & Footwear",
+    "Mother, Baby & Toys",
+    "Sports & Outdoors Accessories",
+    "Beauty, Hair & Personal Care"
+  ],
+  // Which department each product group (cat) belongs to.
   departments: {
+    "Tools": "Automotive Parts & Accessories",
+    "Musical Instruments": "Musical Instruments & Audio",
+    "Speakers & Audio": "Musical Instruments & Audio",
     "Hair & Braids": "Beauty, Hair & Personal Care",
     "Wigs": "Beauty, Hair & Personal Care",
     "Women's Bags": "Fashion, Apparel & Footwear",
@@ -33,18 +47,18 @@ window.SETTINGS = {
   }
 };
 
-// cny = 1688 price in yuan (lowest listed price). img = 1688 photo file name (optional).
+// cny = supplier price in yuan (lowest listed price). img = photo file name (optional).
+// from = price depends on the version, confirmed on WhatsApp. min / unit = supplier minimum order.
 // Photos load from 1688 for now; the site shows a placeholder if a photo fails.
 window.PRODUCTS = [
-  { id: 773683197767, cat: "Hair & Braids", name: "Jumbo braiding hair, solid colours", cny: 2.5, sold: "97,000+", img: "O1CN01ww5QZW1YC8058L6vX_!!3173403022-0-cib.jpg" },
-  { id: 990861454217, cat: "Hair & Braids", name: "Pre-stretched braiding hair", cny: 5.5, sold: "10,000+", img: "O1CN010XtbU129zigCxRvZW_!!2208892928139-0-cib.jpg" },
-  { id: 975873111126, cat: "Hair & Braids", name: "Jumbo twist braid hair", cny: 7, sold: "9,300+", img: "O1CN01VH6Uf41LYwjERQNXG_!!3395301312-0-cib.jpg" },
-  { id: 760636837639, cat: "Hair & Braids", name: "Italy curly crochet braids, 12 in", cny: 6.75, sold: "23,000+", img: "O1CN01GaG43cWlKaB1chua_!!2212908663303-0-cib.jpg" },
-  { id: 730570622977, cat: "Hair & Braids", name: "Italian curls crochet hair, 8 to 10 in", cny: 5.4, sold: "17,000+", img: "O1CN01MsQLeWsRH9J1chua_!!2212908663303-0-cib.jpg" },
-  { id: 1009817554344, cat: "Hair & Braids", name: "EZ pre-stretched braid, 26 in, ombre colours", cny: 3.4, sold: "3,300+", img: "O1CN01wxLjWi1tVv4ZpaESl_!!2215595135908-0-cib.jpg" },
-  { id: 1029537896171, cat: "Hair & Braids", name: "French curl loose-wave braiding hair, 24 in", cny: 4.45, sold: "5,100+", img: "O1CN01GwXYtT1vKaVzUHNaI_!!2215600706154-0-cib.jpg" },
-  { id: 878645852104, cat: "Wigs", name: "Body-wave lace front wig, synthetic", cny: 22, sold: "1,100+", img: "O1CN01D5OwbB2NMhUIOLHxT_!!2217489979949-0-cib.jpg" },
-  { id: 1081556367909, cat: "Wigs", name: "Afro curly human-hair lace wig", cny: 95, sold: "100+", img: "O1CN01MldniWMbbUD1IZ84_!!2222812494442-0-cib.jpg" },
+  { id: 101, cat: "Tools", name: "499-piece tool set in a trolley case", cny: 280, sold: "", min: 1, img: "O1CN01ClP7gN1S29ielf8AE_!!2212894292188-0-cib.jpg" },
+  { id: 102, cat: "Kitchen", name: "Stainless steel cookware set", cny: 116, from: true, sold: "", min: 4, unit: "sets", img: "O1CN01MBfoCp1ONRY3fmRP5_!!2211637681693-0-cib.jpg" },
+  { id: 103, cat: "Kitchen", name: "Stainless steel bread box and storage canister", cny: 98, sold: "", min: 4, img: "O1CN01Ouj0Eo1ONRY0yFGJY_!!2211637681693-0-cib.jpg" },
+  { id: 104, cat: "Musical Instruments", name: "Alto saxophone, black and gold", cny: 950, sold: "", min: 1, img: "O1CN01jL6Gh11EP8xGU40IU_!!2221175120343-0-cib.jpg" },
+  { id: 105, cat: "Musical Instruments", name: "Adult 5-piece drum set", cny: 1250, sold: "", min: 1, img: "O1CN01oo1q9a1fODodoicAG_!!2222291213996-0-cib.jpg" },
+  { id: 106, cat: "Musical Instruments", name: "Beginner 5-piece drum set", cny: 680, sold: "", min: 1, img: "O1CN01fuNNVc1fODpmdF0hR_!!2222291213996-0-cib.jpg" },
+  { id: 107, cat: "Speakers & Audio", name: "Karaoke party speaker, 100W Bluetooth with lights", cny: 290, sold: "", min: 1, img: "O1CN01PjXsR12BoqY2Ih6h5_!!2219527308386-0-cib.jpg" },
+  { id: 108, cat: "Speakers & Audio", name: "TV soundbar with subwoofer, Bluetooth", cny: 119, from: true, sold: "", min: 1, img: "O1CN01xV0q5o2FoAPoBfo9Z_!!2215942648926-0-cib.jpg" },
   { id: 988392377414, cat: "Women's Bags", name: "Commuter tote bag", cny: 13.2, sold: "3,900+", img: "O1CN01It8Hxp1rLj0Z59Beb_!!2214664545615-0-cib.jpg" },
   { id: 921318423046, cat: "Women's Bags", name: "Large casual tote", cny: 12.4, sold: "", img: "O1CN01GDevgZ1j0dnuG0Xt6_!!2218796004486-0-cib.jpg" },
   { id: 1038267730534, cat: "Women's Bags", name: "Lightweight handbag", cny: 15, sold: "", img: "O1CN010WXcTf1X6LQNygWru_!!2209708732874-0-cib.jpg" },
