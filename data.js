@@ -100,5 +100,8 @@ window.PRODUCTS = [
   { id: 117, cat: "Clothing & Footwear", name: "Paisley fringed cape top and trousers set", cny: 149, min: 1, unit: "sets", tall: true, img: "O1CN01gIu671i9QmJ2CiCk_!!2223350445981-0-cib.jpg" },
   { id: 118, cat: "Clothing & Footwear", name: "Red peplum top and long skirt suit", cny: 145, min: 5, unit: "sets", tall: true, img: "O1CN01laEq6ZOdUhJ2Wyo1_!!2223261924077-0-cib.jpg" },
   { id: 119, cat: "Clothing & Footwear", name: "Belted button-front dress, short sleeves", cny: 135, min: 1, tall: true, img: "O1CN01mOvTOYeoEDI2CiCk_!!2223261924077-0-cib.jpg" },
-  { id: 120, cat: "Clothing & Footwear", name: "Blue denim-look shirt and wide-leg trousers set", cny: 99, min: 1, unit: "sets", tall: true, img: "O1CN01jf7NX5KkuAE2b0Z7_!!2220567723277-0-cib.jpg" }
+  { id: 120, cat: "Clothing & Footwear", name: "Blue denim-look shirt and wide-leg trousers set", cny: 99, min: 1, unit: "sets", tall: true, img: "O1CN01jf7NX5KkuAE2b0Z7_!!2220567723277-0-cib.jpg" },
+  { id: 121, cat: "Clothing & Footwear", name: "Two-tone shirt and faux-leather wide-leg trousers set", cny: 95, min: 2, unit: "sets", tall: true, trim: true, img: "O1CN01E4Z06J1ImHQkSFEsf_!!2909220935-0-cib.jpg" },
+  { id: 122, cat: "Clothing & Footwear", name: "Men's lightweight tunic-collar suit, jacket and trousers", cny: 120, from: true, min: 2, unit: "sets", img: "O1CN01h9DpBK26Nl2Imk4NV_!!2212086727650-0-cib.jpg" },
+  { id: 123, cat: "Clothing & Footwear", name: "Men's tunic-collar suit, jacket and trousers", cny: 158, min: 1, unit: "sets", img: "O1CN01hQExNl1Zmb9bHK4ba_!!2214451433237-0-cib.jpg" }
 ];

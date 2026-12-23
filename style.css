@@ -112,3 +112,5 @@ html{scroll-padding-top:80px}
 .opts{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;font-size:14px}
 .opts input{width:100%;min-height:44px;margin-top:4px;padding:0 10px;border:1px solid #c9c5b2;border-radius:8px;background:#fff;color:var(--ink);font:16px system-ui}
 .line .hint{grid-column:1/-1;margin:0}
+/* Photos with a supplier watermark low down */
+.ph.tall.trim{aspect-ratio:9/10}
