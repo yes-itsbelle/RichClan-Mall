@@ -103,5 +103,11 @@ window.PRODUCTS = [
   { id: 120, cat: "Clothing & Footwear", name: "Blue denim-look shirt and wide-leg trousers set", cny: 99, min: 1, unit: "sets", tall: true, img: "O1CN01jf7NX5KkuAE2b0Z7_!!2220567723277-0-cib.jpg" },
   { id: 121, cat: "Clothing & Footwear", name: "Two-tone shirt and faux-leather wide-leg trousers set", cny: 95, min: 2, unit: "sets", tall: true, trim: true, img: "O1CN01E4Z06J1ImHQkSFEsf_!!2909220935-0-cib.jpg" },
   { id: 122, cat: "Clothing & Footwear", name: "Men's lightweight tunic-collar suit, jacket and trousers", cny: 120, from: true, min: 2, unit: "sets", img: "O1CN01h9DpBK26Nl2Imk4NV_!!2212086727650-0-cib.jpg" },
-  { id: 123, cat: "Clothing & Footwear", name: "Men's tunic-collar suit, jacket and trousers", cny: 158, min: 1, unit: "sets", img: "O1CN01hQExNl1Zmb9bHK4ba_!!2214451433237-0-cib.jpg" }
+  { id: 123, cat: "Clothing & Footwear", name: "Men's tunic-collar suit, jacket and trousers", cny: 158, min: 1, unit: "sets", img: "O1CN01hQExNl1Zmb9bHK4ba_!!2214451433237-0-cib.jpg" },
+  { id: 124, cat: "Clothing & Footwear", name: "Men's three-piece suit with contrast lapel", cny: 184.9, from: true, min: 1, unit: "sets", img: "O1CN010Aega41vhwgCeARs4_!!2220737536205-0-cib.jpg" },
+  { id: 125, cat: "Clothing & Footwear", name: "Men's double-breasted suit", cny: 209.9, min: 1, unit: "sets", tall: true, img: "O1CN01Iq9snBjAKAF1WPjS_!!2216235870914-0-cib.jpg" },
+  { id: 126, cat: "Clothing & Footwear", name: "Men's printed long-sleeve shirt and trousers set", cny: 52, min: 1, unit: "sets", img: "O1CN012F8VqgRBAIK21stE_!!2214106810978-0-cib.jpg" },
+  { id: 127, cat: "Clothing & Footwear", name: "Men's knit zip cardigan and trousers set", cny: 158, min: 1, unit: "sets", img: "O1CN014uWpzCgSQoI2vH2e_!!2222512669265-0-cib.jpg" },
+  { id: 128, cat: "Clothing & Footwear", name: "Men's stand-collar suit with gold buttons", cny: 210, min: 2, unit: "sets", img: "O1CN01iCvmyqQf6jE37MJM_!!2219891171639-0-cib.jpg" },
+  { id: 129, cat: "Clothing & Footwear", name: "High-waisted striped wide-leg trousers with buttons", cny: 36, min: 1, tall: true, img: "O1CN01xUe1mm1uT0BZ620DA_!!2220580946037-0-cib.jpg" }
 ];
