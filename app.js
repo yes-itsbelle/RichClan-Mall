@@ -7,6 +7,9 @@ const money = (n) => "GH¢" + n.toLocaleString("en-GH");
 const from = (p) => (p.from ? "From " : "");
 const minQty = (p) => p.min || 1;
 const units = (p) => `${minQty(p)} ${p.unit || "pieces"}`;
+// Clothing and footwear need a size and colour with the order.
+const wears = (p) => p.cat === "Clothing & Footwear";
+const opt = (i, l, key, label, hint) => `<label>${label}<input form="co" required data-opt="${i}:${key}" value="${esc(l[key] || "")}" placeholder="${hint}" maxlength="80"></label>`;
 const IMG = "https://cbu01.alicdn.com/img/ibank/";
 let cat = "All", q = "", cart = [];
 
@@ -63,7 +66,7 @@ function renderCart() {
       <div class="ctl">
         <span class="qty"><button data-q="${i}:-1" aria-label="Fewer"${l.qty <= minQty(p) ? " disabled" : ""}>&minus;</button><span>${l.qty}</span><button data-q="${i}:1" aria-label="More">+</button></span>
         <label>Ship by <select data-s="${i}"><option${l.ship === "Air" ? " selected" : ""}>Air</option><option${l.ship === "Sea" ? " selected" : ""}>Sea</option></select></label>
-        <button class="rm" data-r="${i}">Remove</button></div>${minQty(p) > 1 ? `<span class="hint">Supplier minimum: ${units(p)}</span>` : ""}</div>`; }).join("") + `
+        <button class="rm" data-r="${i}">Remove</button></div>${wears(p) ? `<div class="opts">${opt(i, l, "size", "Size", "e.g. L or 42")}${opt(i, l, "colour", "Colour", "e.g. red, or as in photo")}</div>${l.qty > 1 ? `<span class="hint">Mixing sizes or colours? List them all, e.g. 1 M, 1 L.</span>` : ""}` : ""}${minQty(p) > 1 ? `<span class="hint">Supplier minimum: ${units(p)}</span>` : ""}</div>`; }).join("") + `
     <div class="tot"><span>Items total</span><span>${from({ from: unsure() })}${money(total())}</span></div>
     <p class="hint">Shipping and any customs duty are not included. We quote them once your items are on the way. Air is faster; Sea is cheaper for bulky items.</p>
     <form id="co" class="form"><label>Your name<input id="cn" required autocomplete="name"></label>
@@ -83,10 +86,15 @@ $("cartBody").addEventListener("click", (e) => {
 $("cartBody").addEventListener("change", (e) => {
   if (e.target.id === "cg") { const d = e.target.value === "Delivery"; $("townBox").hidden = !d; $("ct").required = d; return; }
   if (e.target.dataset.s) { cart[Number(e.target.dataset.s)].ship = e.target.value; save(); } });
+// Saved as the customer types, so changing the quantity does not clear it.
+$("cartBody").addEventListener("input", (e) => {
+  if (!e.target.dataset.opt) return;
+  const [i, key] = e.target.dataset.opt.split(":");
+  cart[Number(i)][key] = e.target.value; save(); });
 $("cartBody").addEventListener("submit", (e) => {
   e.preventDefault();
   const d = new Date(), code = `RC-${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${Math.floor(100 + Math.random() * 900)}`;
-  const lines = cart.map((l) => { const p = P.find((x) => x.id === l.id); return `- ${p.name} x${l.qty} (${l.ship}) ${from(p)}${money(ghs(p.cny) * l.qty)}`; }).join("\n");
+  const lines = cart.map((l) => { const p = P.find((x) => x.id === l.id); return `- ${p.name} x${l.qty} (${l.ship}) ${from(p)}${money(ghs(p.cny) * l.qty)}${wears(p) ? `\n  Size: ${(l.size || "").trim()} | Colour: ${(l.colour || "").trim()}` : ""}`; }).join("\n");
   const msg = `New order ${code}\nName: ${$("cn").value}\nPhone: ${$("cp").value}\n${$("cg").value === "Delivery" ? `Delivery to: ${$("ct").value}` : $("cg").value}\n${lines}\nItems total: ${from({ from: unsure() })}${money(total())}\n${unsure() ? "Please confirm the final price before I pay.\n" : ""}(Shipping quoted separately)`;
   const link = wa(msg), pay = unsure() ? `Some prices depend on the version. Please wait for us to confirm your total on WhatsApp <b>before you pay</b>. Your payment reference will be <code>${code}</code>.` : S.momoNumber ? `Send <b>${money(total())}</b> by Mobile Money to <b>${esc(S.momoNumber)}</b>${S.momoName ? ` (${esc(S.momoName)})` : ""}. Use <code>${code}</code> as the reference.` : `Payment details will be sent to you on WhatsApp. Quote <code>${code}</code>.`;
   $("result").innerHTML = `<div class="done"><p>Your order code is <code>${code}</code></p><p>${pay}</p>
