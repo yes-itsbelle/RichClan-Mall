@@ -88,5 +88,17 @@ window.PRODUCTS = [
   { id: 1601946091222, cat: "Clothing & Footwear", name: "Non-slip house slides", cny: 6.61, min: 2, photo: "https://s.alicdn.com/@sc04/kf/Hc1ed58c281dc4631a28de1fc983e945cD.png_460x460.jpg" },
   { id: 1601445201689, cat: "Phone Accessories", name: "Fast-charging USB-C cable with rotating plug, 1 m", cny: 9.35, min: 2, photo: "https://s.alicdn.com/@sc04/kf/Hf82c9f9af25248259816fa0360e2a32fL.jpg_460x460.jpg" },
   { id: 1602044021464, cat: "Phone Accessories", name: "Selfie stick with tripod stand", cny: 23.97, min: 2, photo: "https://s.alicdn.com/@sc04/kf/H806db1c367ad47e89692718abcb3802eX.png_460x460.jpg" },
-  { id: 1601982009226, cat: "Phone Accessories", name: "Mini tripod", cny: 12.69, min: 1, photo: "https://s.alicdn.com/@sc04/kf/H5760fcc3869b4631ae5b1a8cab87b1bdB.jpg_460x460.jpg" }
+  { id: 1601982009226, cat: "Phone Accessories", name: "Mini tripod", cny: 12.69, min: 1, photo: "https://s.alicdn.com/@sc04/kf/H5760fcc3869b4631ae5b1a8cab87b1bdB.jpg_460x460.jpg" },
+  { id: 109, cat: "Clothing & Footwear", name: "Green sequin long-sleeve maxi dress", cny: 45, min: 1, tall: true, img: "O1CN01E0kWIu1hlhIkmAULJ_!!2200731234318-0-cib.jpg" },
+  { id: 110, cat: "Clothing & Footwear", name: "Red dress with leaf-print blazer, 2-piece", cny: 69.9, min: 2, unit: "sets", tall: true, img: "O1CN01AAtLMjndamC1fbUn_!!4225457665-0-cib.jpg" },
+  { id: 111, cat: "Clothing & Footwear", name: "White blazer and wide-leg trousers set", cny: 69, min: 1, unit: "sets", tall: true, img: "O1CN01qQxXsLIpWaG1HoM4_!!2909220935-0-cib.jpg" },
+  { id: 112, cat: "Clothing & Footwear", name: "Red blazer and pleated wide-leg trousers set", cny: 69.9, min: 2, unit: "sets", tall: true, img: "O1CN01Eew8f0x3AND2k4WX_!!2206598402728-0-cib.jpg" },
+  { id: 113, cat: "Clothing & Footwear", name: "Black sequin mermaid evening gown with train", cny: 559, min: 2, tall: true, img: "O1CN01SunBAYLjbaD1klQO_!!2223061493209-0-cib.jpg" },
+  { id: 114, cat: "Clothing & Footwear", name: "Cream long coat and trousers, 2-piece", cny: 85, min: 2, unit: "sets", tall: true, img: "O1CN01pVUefHM3fMB2igfk_!!2215374017656-0-cib.jpg" },
+  { id: 115, cat: "Clothing & Footwear", name: "White lace short-sleeve flared dress", cny: 86, min: 1, tall: true, img: "O1CN01u7YYilT99qI2jBtA_!!2909220935-0-cib.jpg" },
+  { id: 116, cat: "Clothing & Footwear", name: "Brown striped top and wide-leg trousers set", cny: 78, min: 2, unit: "sets", tall: true, img: "O1CN01JJZPzhbziYG2vHAO_!!3188678185-0-cib.jpg" },
+  { id: 117, cat: "Clothing & Footwear", name: "Paisley fringed cape top and trousers set", cny: 149, min: 1, unit: "sets", tall: true, img: "O1CN01gIu671i9QmJ2CiCk_!!2223350445981-0-cib.jpg" },
+  { id: 118, cat: "Clothing & Footwear", name: "Red peplum top and long skirt suit", cny: 145, min: 5, unit: "sets", tall: true, img: "O1CN01laEq6ZOdUhJ2Wyo1_!!2223261924077-0-cib.jpg" },
+  { id: 119, cat: "Clothing & Footwear", name: "Belted button-front dress, short sleeves", cny: 135, min: 1, tall: true, img: "O1CN01mOvTOYeoEDI2CiCk_!!2223261924077-0-cib.jpg" },
+  { id: 120, cat: "Clothing & Footwear", name: "Blue denim-look shirt and wide-leg trousers set", cny: 99, min: 1, unit: "sets", tall: true, img: "O1CN01jf7NX5KkuAE2b0Z7_!!2220567723277-0-cib.jpg" }
 ];
