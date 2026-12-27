@@ -114,3 +114,6 @@ html{scroll-padding-top:80px}
 .line .hint{grid-column:1/-1;margin:0}
 /* Photos with a supplier watermark low down */
 .ph.tall.trim{aspect-ratio:9/10}
+/* Colour and size choices on a product card */
+.pick{display:grid;gap:4px;font-size:13px;font-weight:600}
+.pick select{width:100%;min-height:44px;padding:0 8px;border:1px solid #c9c5b2;border-radius:8px;background:#fff;color:var(--ink);font:16px system-ui}
