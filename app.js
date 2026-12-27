@@ -62,7 +62,7 @@ function renderGrid() {
   const list = P.filter((p) => (cat === "All" || dept(p) === cat) && p.name.toLowerCase().includes(q)).sort((a, b) => rank(a) - rank(b));
   $("grid").innerHTML = list.map((p) => `
     <article class="card">
-      <a href="#/p/${p.id}" aria-label="${esc(p.name)}" class="ph${p.tall ? " tall" : ""}${p.trim ? " trim" : ""}" data-name="${esc(p.name)}">${cardImg(p) ? `<img loading="lazy" referrerpolicy="no-referrer" alt="${esc(p.name)}" src="${esc(cardImg(p))}">` : esc(p.name)}</a>
+      <a href="#/p/${p.id}" aria-label="${esc(p.name)}" class="ph${p.tall ? " tall" : ""}${p.trim ? " trim" : ""}" data-name="${esc(p.name)}">${cardImg(p) ? `<img class="${corner(p).trim()}" loading="lazy" referrerpolicy="no-referrer" alt="${esc(p.name)}" src="${esc(cardImg(p))}">` : esc(p.name)}</a>
       <div class="cb"><span class="cat">${esc(p.cat)}</span><a class="nm" href="#/p/${p.id}">${esc(p.name)}</a>
         <span class="pr">${cardPrice(p)}</span>${p.tiers ? `<span class="sold">Price by quantity. ${tierText(p)}</span>` : ""}${p.min > 1 ? `<span class="sold">Supplier minimum: ${units(p)}</span>` : ""}${vague(p) ? `<span class="sold">Price depends on the version. We confirm it on WhatsApp.</span>` : ""}
         ${S.whatsappNumber ? `<a class="bulk" href="${esc(wa(`Hello RichClan Mall, I would like wholesale pricing for: ${p.name}`))}" target="_blank" rel="noopener">Buying in bulk? Ask for wholesale pricing</a>` : ""}
@@ -91,10 +91,14 @@ const chosenTotal = () => picks().reduce((s, x) => s + x.n, 0);
 const picFor = (p, v) => (p.pics && p.pics[v] ? src(p.pics[v]) : "");
 
 // Some supplier photos have a web address along the bottom, so it is cut off.
-const cropped = (p, url) => p.crop === true || (p.crop || []).some((f) => url.includes(f));
+// "corner" hides only the bottom right corner, where some photos carry the address.
+const cropped = (p, url) => p.crop === true || (Array.isArray(p.crop) && p.crop.some((f) => url.includes(f)));
+const corner = (p) => (p.crop === "corner" ? " cnr" : "");
+const cutClass = (p) => (p.crop === "corner" ? " cnr" : p.crop ? " cut" : "");
 function showBig(url) {
   const img = $("big"), cut = cropped(page.p, url);
   img.style.cssText = cut ? "clip-path:inset(0 0 14% 0)" : "";
+  img.className = corner(page.p).trim();
   img.onload = cut ? () => {
     const r = img.naturalWidth / (img.naturalHeight * 0.86);
     img.style.cssText = `display:block;margin:0 auto;width:min(100%, calc(min(72vh, 620px) * ${r}));height:auto;aspect-ratio:${r};object-fit:cover;object-position:top`;
@@ -114,7 +118,7 @@ function openProduct(p) {
   }).join("");
   $("product").innerHTML = `
     <a class="back" href="#shop">&larr; Back to shop</a>
-    <div class="pd${p.crop ? " cut" : ""}">
+    <div class="pd${cutClass(p)}">
       <div class="gal${gallery.length > 1 ? "" : " one"}">
         <div class="thumbs">${gallery.length > 1 ? gallery.map((g, n) => `<button data-photo="${esc(g)}" aria-label="Photo ${n + 1}"><img referrerpolicy="no-referrer" alt="" src="${esc(g)}"></button>`).join("") : ""}</div>
         <div class="big"><img id="big" referrerpolicy="no-referrer" alt="${esc(p.name)}"></div>
@@ -213,7 +217,7 @@ function renderCart() {
   $("cartCount").textContent = cart.reduce((s, l) => s + l.qty, 0);
   if (!cart.length) { $("cartBody").innerHTML = `<p>Your cart is empty.</p><a class="btn" href="#shop" id="goShop">Browse items</a>`; return; }
   $("cartBody").innerHTML = cart.map((l, i) => { const p = item(l.id), boxes = textBoxes(p); return `
-    <div class="line"><span class="nm">${cardImg(p) ? `<img class="mini${p.crop ? " cut" : ""}" referrerpolicy="no-referrer" alt="" src="${esc((p.pics && l.sel && p.pics[l.sel[0]]) ? src(p.pics[l.sel[0]]) : cardImg(p))}">` : ""}${esc(p.name)}</span><span class="pr">${vague(p) ? "From " : ""}${money(unit(l) * l.qty)}</span>${optsOf(p).length ? `<span class="hint">${esc(picked(p, l))}</span>` : ""}${p.tiers ? `<span class="hint">${money(unit(l))} each. ${tierText(p)}</span>` : ""}
+    <div class="line"><span class="nm">${cardImg(p) ? `<img class="mini${cutClass(p)}" referrerpolicy="no-referrer" alt="" src="${esc((p.pics && l.sel && p.pics[l.sel[0]]) ? src(p.pics[l.sel[0]]) : cardImg(p))}">` : ""}${esc(p.name)}</span><span class="pr">${vague(p) ? "From " : ""}${money(unit(l) * l.qty)}</span>${optsOf(p).length ? `<span class="hint">${esc(picked(p, l))}</span>` : ""}${p.tiers ? `<span class="hint">${money(unit(l))} each. ${tierText(p)}</span>` : ""}
       <div class="ctl">
         <span class="qty"><button data-q="${i}:-1" aria-label="Fewer"${l.qty <= 1 || count(l.id) <= minQty(p) ? " disabled" : ""}>&minus;</button><span>${l.qty}</span><button data-q="${i}:1" aria-label="More">+</button></span>
         <label>Ship by <select data-s="${i}"><option${l.ship === "Air" ? " selected" : ""}>Air</option><option${l.ship === "Sea" ? " selected" : ""}>Sea</option></select></label>
