@@ -90,6 +90,17 @@ const picks = () => Object.entries(page.qty).filter(([, n]) => n > 0).map(([k, n
 const chosenTotal = () => picks().reduce((s, x) => s + x.n, 0);
 const picFor = (p, v) => (p.pics && p.pics[v] ? src(p.pics[v]) : "");
 
+// Some supplier photos have a web address along the bottom, so it is cut off.
+const cropped = (p, url) => p.crop === true || (p.crop || []).some((f) => url.includes(f));
+function showBig(url) {
+  const img = $("big"), cut = cropped(page.p, url);
+  img.style.cssText = cut ? "clip-path:inset(0 0 14% 0)" : "";
+  img.onload = cut ? () => {
+    const r = img.naturalWidth / (img.naturalHeight * 0.86);
+    img.style.cssText = `display:block;margin:0 auto;width:min(100%, calc(min(72vh, 620px) * ${r}));height:auto;aspect-ratio:${r};object-fit:cover;object-position:top`;
+  } : null;
+  img.src = url;
+}
 function openProduct(p) {
   const opts = optsOf(p);
   const rowsAt = opts.length > 1 ? opts.length - 1 : opts.length === 1 && !p.pics ? 0 : -1;
@@ -103,10 +114,10 @@ function openProduct(p) {
   }).join("");
   $("product").innerHTML = `
     <a class="back" href="#shop">&larr; Back to shop</a>
-    <div class="pd">
+    <div class="pd${p.crop ? " cut" : ""}">
       <div class="gal${gallery.length > 1 ? "" : " one"}">
         <div class="thumbs">${gallery.length > 1 ? gallery.map((g, n) => `<button data-photo="${esc(g)}" aria-label="Photo ${n + 1}"><img referrerpolicy="no-referrer" alt="" src="${esc(g)}"></button>`).join("") : ""}</div>
-        <div class="big"><img id="big" referrerpolicy="no-referrer" alt="${esc(p.name)}" src="${esc(picFor(p, page.sel[0]) || cardImg(p))}"></div>
+        <div class="big"><img id="big" referrerpolicy="no-referrer" alt="${esc(p.name)}"></div>
       </div>
       <div class="info">
         <span class="cat">${esc(p.cat)}</span><h2>${esc(p.name)}</h2>
@@ -121,7 +132,7 @@ function openProduct(p) {
       </div>
     </div>`;
   for (const img of $("product").querySelectorAll(".thumbs img, .sw img")) img.addEventListener("error", () => (img.parentElement.classList.contains("sw") ? img : img.parentElement).remove());
-  renderRows(); update();
+  showBig(picFor(p, page.sel[0]) || cardImg(p)); renderRows(); update();
 }
 function renderRows() {
   const { p, sel, rowsAt } = page, opts = optsOf(p);
@@ -155,11 +166,11 @@ function update() {
 function setQty(key, n) { page.qty[key] = Math.max(0, Math.min(99999, Math.floor(n) || 0)); }
 $("product").addEventListener("click", (e) => {
   const t = e.target.closest("button"); if (!t || !page) return;
-  if (t.dataset.photo) $("big").src = t.dataset.photo;
+  if (t.dataset.photo) showBig(t.dataset.photo);
   else if (t.dataset.pick) {
     const [n, i] = t.dataset.pick.split(":").map(Number);
     page.sel[n] = optsOf(page.p)[n].values[i];
-    if (n === 0 && page.p.pics) $("big").src = picFor(page.p, page.sel[0]) || cardImg(page.p);
+    if (n === 0 && page.p.pics) showBig(picFor(page.p, page.sel[0]) || cardImg(page.p));
     renderRows(); update();
   } else if (t.dataset.step != null) {
     const key = t.dataset.step; setQty(key, (page.qty[key] || 0) + Number(t.dataset.d));
@@ -202,7 +213,7 @@ function renderCart() {
   $("cartCount").textContent = cart.reduce((s, l) => s + l.qty, 0);
   if (!cart.length) { $("cartBody").innerHTML = `<p>Your cart is empty.</p><a class="btn" href="#shop" id="goShop">Browse items</a>`; return; }
   $("cartBody").innerHTML = cart.map((l, i) => { const p = item(l.id), boxes = textBoxes(p); return `
-    <div class="line"><span class="nm">${cardImg(p) ? `<img class="mini" referrerpolicy="no-referrer" alt="" src="${esc((p.pics && l.sel && p.pics[l.sel[0]]) ? src(p.pics[l.sel[0]]) : cardImg(p))}">` : ""}${esc(p.name)}</span><span class="pr">${vague(p) ? "From " : ""}${money(unit(l) * l.qty)}</span>${optsOf(p).length ? `<span class="hint">${esc(picked(p, l))}</span>` : ""}${p.tiers ? `<span class="hint">${money(unit(l))} each. ${tierText(p)}</span>` : ""}
+    <div class="line"><span class="nm">${cardImg(p) ? `<img class="mini${p.crop ? " cut" : ""}" referrerpolicy="no-referrer" alt="" src="${esc((p.pics && l.sel && p.pics[l.sel[0]]) ? src(p.pics[l.sel[0]]) : cardImg(p))}">` : ""}${esc(p.name)}</span><span class="pr">${vague(p) ? "From " : ""}${money(unit(l) * l.qty)}</span>${optsOf(p).length ? `<span class="hint">${esc(picked(p, l))}</span>` : ""}${p.tiers ? `<span class="hint">${money(unit(l))} each. ${tierText(p)}</span>` : ""}
       <div class="ctl">
         <span class="qty"><button data-q="${i}:-1" aria-label="Fewer"${l.qty <= 1 || count(l.id) <= minQty(p) ? " disabled" : ""}>&minus;</button><span>${l.qty}</span><button data-q="${i}:1" aria-label="More">+</button></span>
         <label>Ship by <select data-s="${i}"><option${l.ship === "Air" ? " selected" : ""}>Air</option><option${l.ship === "Sea" ? " selected" : ""}>Sea</option></select></label>
