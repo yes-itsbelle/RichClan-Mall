@@ -93,8 +93,8 @@ const picFor = (p, v) => (p.pics && p.pics[v] ? src(p.pics[v]) : "");
 // Some supplier photos have a web address along the bottom, so it is cut off.
 // "corner" hides only the bottom right corner, where some photos carry the address.
 const cropped = (p, url) => p.crop === true || (Array.isArray(p.crop) && p.crop.some((f) => url.includes(f)));
-const corner = (p) => (p.crop === "corner" ? " cnr" : "");
-const cutClass = (p) => (p.crop === "corner" ? " cnr" : p.crop ? " cut" : "");
+const corner = (p) => ({ corner: " cnr", "corner-small": " cnr2" }[p.crop] || "");
+const cutClass = (p) => corner(p) || (p.crop ? " cut" : "");
 function showBig(url) {
   const img = $("big"), cut = cropped(page.p, url);
   img.style.cssText = cut ? "clip-path:inset(0 0 14% 0)" : "";
