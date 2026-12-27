@@ -28,6 +28,9 @@ const tierText = (p) => {
 const textBoxes = (p) => (wears(p) ? [["size", "Size", "e.g. L or 42"], ["colour", "Colour", "e.g. red, or as in photo"]].filter(([, label]) => !optsOf(p).some((o) => o.name === label)) : []);
 const opt = (i, l, key, label, hint) => `<label>${label}<input form="co" required data-opt="${i}:${key}" value="${esc(l[key] || "")}" placeholder="${hint}" maxlength="80"></label>`;
 const IMG = "https://cbu01.alicdn.com/img/ibank/";
+// A photo is a full address or a file name on the image server.
+const src = (img) => (img.startsWith("http") ? img : `${IMG}${img}_460x460q100.jpg_.webp`);
+const cardImg = (p) => p.photo || (p.img ? src(p.img) : "");
 let cat = "All", q = "", cart = [];
 
 try { cart = JSON.parse(localStorage.getItem("rc_cart") || "[]").filter((l) => P.some((p) => p.id === l.id)); } catch (e) { cart = []; }
@@ -59,90 +62,92 @@ function renderGrid() {
   const list = P.filter((p) => (cat === "All" || dept(p) === cat) && p.name.toLowerCase().includes(q)).sort((a, b) => rank(a) - rank(b));
   $("grid").innerHTML = list.map((p) => `
     <article class="card">
-      <${p.pics ? `a href="#/p/${p.id}" aria-label="${esc(p.name)}"` : "div"} class="ph${p.tall ? " tall" : ""}${p.trim ? " trim" : ""}" data-name="${esc(p.name)}">${p.img || p.photo ? `<img loading="lazy" referrerpolicy="no-referrer" alt="${esc(p.name)}" src="${p.photo ? esc(p.photo) : `${IMG}${esc(p.img)}_460x460q100.jpg_.webp`}">` : esc(p.name)}</${p.pics ? "a" : "div"}>
-      <div class="cb"><span class="cat">${esc(p.cat)}</span><span class="nm">${esc(p.name)}</span>
+      <a href="#/p/${p.id}" aria-label="${esc(p.name)}" class="ph${p.tall ? " tall" : ""}${p.trim ? " trim" : ""}" data-name="${esc(p.name)}">${cardImg(p) ? `<img loading="lazy" referrerpolicy="no-referrer" alt="${esc(p.name)}" src="${esc(cardImg(p))}">` : esc(p.name)}</a>
+      <div class="cb"><span class="cat">${esc(p.cat)}</span><a class="nm" href="#/p/${p.id}">${esc(p.name)}</a>
         <span class="pr">${cardPrice(p)}</span>${p.tiers ? `<span class="sold">Price by quantity. ${tierText(p)}</span>` : ""}${p.min > 1 ? `<span class="sold">Supplier minimum: ${units(p)}</span>` : ""}${vague(p) ? `<span class="sold">Price depends on the version. We confirm it on WhatsApp.</span>` : ""}
         ${S.whatsappNumber ? `<a class="bulk" href="${esc(wa(`Hello RichClan Mall, I would like wholesale pricing for: ${p.name}`))}" target="_blank" rel="noopener">Buying in bulk? Ask for wholesale pricing</a>` : ""}
-        ${p.pics ? `<a class="btn add" href="#/p/${p.id}">Choose ${esc(optsOf(p).map((o) => o.name.toLowerCase()).join(" and "))}</a>` : optsOf(p).map((o, n) => `<label class="pick">${esc(o.name)}<select data-o="${n}">${o.values.length > 1 ? `<option value="">Choose</option>` : ""}${o.values.map((v) => `<option>${esc(v)}</option>`).join("")}</select></label>`).join("") + `<button class="btn add" data-add="${p.id}">${addLabel(p)}</button>`}</div>
+        ${optsOf(p).length ? `<a class="btn add" href="#/p/${p.id}">Choose ${esc(optsOf(p).map((o) => o.name.toLowerCase()).join(" and "))}</a>` : `<button class="btn add" data-add="${p.id}">${addLabel(p)}</button>`}</div>
     </article>`).join("");
   $("empty").hidden = list.length > 0;
   for (const img of $("grid").querySelectorAll("img")) img.addEventListener("error", () => { img.parentElement.textContent = img.parentElement.dataset.name; });
 }
 $("chips").addEventListener("click", (e) => { const b = e.target.closest("[data-c]"); if (b) { cat = b.dataset.c; renderChips(); renderGrid(); } });
 $("search").addEventListener("input", (e) => { q = e.target.value.trim().toLowerCase(); renderGrid(); });
-const chosen = (card) => [...card.querySelectorAll("[data-o]")].map((x) => x.value);
-$("grid").addEventListener("change", (e) => {
-  if (!e.target.dataset.o) return;
-  const card = e.target.closest(".card"), p = item(Number(card.querySelector("[data-add]").dataset.add));
-  card.querySelectorAll("[data-o]").forEach((x) => x.setCustomValidity(""));
-  card.querySelector(".pr").textContent = cardPrice(p, chosen(card));
-});
+// Only items with nothing to choose are added straight from the grid.
 $("grid").addEventListener("click", (e) => {
   const b = e.target.closest("[data-add]"); if (!b) return;
-  const card = b.closest(".card"), p = item(Number(b.dataset.add)), sel = chosen(card);
-  const missing = [...card.querySelectorAll("[data-o]")].find((x) => !x.value);
-  if (missing) { missing.setCustomValidity(`Please choose a ${optsOf(p)[missing.dataset.o].name.toLowerCase()} first.`); missing.reportValidity(); return; }
-  if (!sold(p, sel)) { const x = card.querySelector('[data-o="1"]'); x.setCustomValidity(`Not sold in ${sel[0]}. Please choose another.`); x.reportValidity(); return; }
-  const l = cart.find((x) => x.id === p.id && (x.sel || []).join("|") === sel.join("|")), n = toAdd(p);
-  if (l) l.qty += n; else cart.push({ id: p.id, qty: n, ship: "Air", ...(sel.length ? { sel } : {}) });
+  const p = item(Number(b.dataset.add)), l = cart.find((x) => x.id === p.id), n = toAdd(p);
+  if (l) l.qty += n; else cart.push({ id: p.id, qty: n, ship: "Air" });
   save(); renderCart(); b.textContent = "Added"; setTimeout(() => (b.textContent = addLabel(p)), 900);
 });
 
 // ---- product page ----
-// The first option is the colour. The second, if any, gets a quantity box for each value.
-const photo = (img) => `${IMG}${esc(img)}_460x460q100.jpg_.webp`;
-let page = null; // { p, colour, qty: { "Red|M": 2 } }
-const picks = () => Object.entries(page.qty).filter(([, n]) => n > 0).map(([k, n]) => ({ sel: k.split("|"), n }));
+// The last option gets a quantity box for each value and the others are picked first.
+// An item whose only option has photos is picked from the photos instead.
+let page = null; // { p, sel: ["Red", "M"], rowsAt, qty: { "Red|M": 2 } }
+let shopY = 0;
+const picks = () => Object.entries(page.qty).filter(([, n]) => n > 0).map(([k, n]) => ({ sel: k ? k.split("|") : [], n }));
 const chosenTotal = () => picks().reduce((s, x) => s + x.n, 0);
+const picFor = (p, v) => (p.pics && p.pics[v] ? src(p.pics[v]) : "");
 
 function openProduct(p) {
-  page = { p, colour: optsOf(p)[0].values[0], qty: {} };
-  const [colours, second] = optsOf(p);
+  const opts = optsOf(p);
+  const rowsAt = opts.length > 1 ? opts.length - 1 : opts.length === 1 && !p.pics ? 0 : -1;
+  page = { p, rowsAt, sel: opts.map((o) => o.values[0]), qty: {} };
+  const gallery = [...new Set(p.gallery || [])].map(src);
+  const pickers = opts.map((o, n) => {
+    if (n === rowsAt) return "";
+    const photos = n === 0 && p.pics;
+    return `<h3>${esc(o.name)}: <span data-label="${n}"></span></h3>
+      <div class="${photos ? "swatches" : "choices"}">${o.values.map((v, i) => `<button class="sw" data-pick="${n}:${i}">${photos && picFor(p, v) ? `<img referrerpolicy="no-referrer" alt="" src="${esc(picFor(p, v))}">` : ""}<span>${esc(v)}</span><b hidden></b></button>`).join("")}</div>`;
+  }).join("");
   $("product").innerHTML = `
     <a class="back" href="#shop">&larr; Back to shop</a>
     <div class="pd">
-      <div class="gal">
-        <div class="thumbs">${[...new Set(p.gallery)].map((g, n) => `<button data-photo="${esc(g)}" aria-label="Photo ${n + 1}"><img referrerpolicy="no-referrer" alt="" src="${photo(g)}"></button>`).join("")}</div>
-        <div class="big"><img id="big" referrerpolicy="no-referrer" alt="${esc(p.name)}" src="${photo(p.pics[page.colour])}"></div>
+      <div class="gal${gallery.length > 1 ? "" : " one"}">
+        <div class="thumbs">${gallery.length > 1 ? gallery.map((g, n) => `<button data-photo="${esc(g)}" aria-label="Photo ${n + 1}"><img referrerpolicy="no-referrer" alt="" src="${esc(g)}"></button>`).join("") : ""}</div>
+        <div class="big"><img id="big" referrerpolicy="no-referrer" alt="${esc(p.name)}" src="${esc(picFor(p, page.sel[0]) || cardImg(p))}"></div>
       </div>
       <div class="info">
         <span class="cat">${esc(p.cat)}</span><h2>${esc(p.name)}</h2>
         <div class="tiers" id="tiers"></div>
-        ${p.min > 1 ? `<p class="hint">Supplier minimum: ${units(p)}. You can mix choices to reach it.</p>` : ""}
-        <h3>${esc(colours.name)}: <span id="colourName"></span></h3>
-        <div class="swatches">${colours.values.map((v) => `<button class="sw" data-colour="${esc(v)}"><img referrerpolicy="no-referrer" alt="" src="${photo(p.pics[v])}"><span>${esc(v)}</span><b hidden></b></button>`).join("")}</div>
-        <h3>${second ? esc(second.name) : "Quantity"}</h3>
+        ${vague(p) ? `<p class="hint">Price depends on the version. We confirm it on WhatsApp.</p>` : ""}
+        ${p.min > 1 ? `<p class="hint">Supplier minimum: ${units(p)}.${opts.length ? " You can mix choices to reach it." : ""}</p>` : ""}
+        ${pickers}
+        <h3>${rowsAt >= 0 ? esc(opts[rowsAt].name) : "Quantity"}</h3>
         <div class="rows" id="rows"></div>
         <div class="summary" id="summary" aria-live="polite"></div>
         ${S.whatsappNumber ? `<a class="bulk" href="${esc(wa(`Hello RichClan Mall, I would like wholesale pricing for: ${p.name}`))}" target="_blank" rel="noopener">Buying in bulk? Ask for wholesale pricing</a>` : ""}
       </div>
     </div>`;
+  for (const img of $("product").querySelectorAll(".thumbs img, .sw img")) img.addEventListener("error", () => (img.parentElement.classList.contains("sw") ? img : img.parentElement).remove());
   renderRows(); update();
 }
 function renderRows() {
-  const { p, colour } = page, second = optsOf(p)[1];
-  $("rows").innerHTML = (second ? second.values : [null]).map((v) => {
-    const sel = v == null ? [colour] : [colour, v], key = sel.join("|"), name = v ?? colour;
-    if (!sold(p, sel)) return `<div class="row off"><span>${esc(name)}</span><em>Not available in ${esc(colour)}</em></div>`;
-    return `<div class="row"><span>${esc(name)}</span><em data-each="${esc(key)}"></em><span class="qty"><button data-step="${esc(key)}:-1" aria-label="Fewer ${esc(name)}">&minus;</button><input type="number" inputmode="numeric" min="0" data-key="${esc(key)}" value="${page.qty[key] || 0}" aria-label="Quantity of ${esc(name)}"><button data-step="${esc(key)}:1" aria-label="More ${esc(name)}">+</button></span></div>`;
+  const { p, sel, rowsAt } = page, opts = optsOf(p);
+  $("rows").innerHTML = (rowsAt >= 0 ? opts[rowsAt].values : [null]).map((v) => {
+    const full = v == null ? sel.slice() : sel.map((x, n) => (n === rowsAt ? v : x)), key = esc(full.join("|")), name = v ?? (full.join(", ") || "Quantity");
+    if (!sold(p, full)) return `<div class="row off"><span>${esc(name)}</span><em>Not available</em></div>`;
+    return `<div class="row"><span>${esc(name)}</span><em data-each="${key}"></em><span class="qty"><button data-step="${key}" data-d="-1" aria-label="Fewer ${esc(name)}">&minus;</button><input type="number" inputmode="numeric" min="0" data-key="${key}" value="${page.qty[full.join("|")] || 0}" aria-label="Quantity of ${esc(name)}"><button data-step="${key}" data-d="1" aria-label="More ${esc(name)}">+</button></span></div>`;
   }).join("");
 }
 // Refreshes prices, badges and the summary without redrawing the quantity boxes.
 function update() {
-  const { p, colour } = page, have = count(p.id), now = chosenTotal(), all = have + now;
+  const { p, sel } = page, have = count(p.id), now = chosenTotal(), all = have + now;
   const steps = [[minQty(p), p.cny], ...(p.tiers || [])];
   const active = steps.reduce((best, s, n) => (all >= s[0] ? n : best), 0);
-  $("tiers").innerHTML = priced(p) ? `<div class="on"><b>${cardPrice(p)}</b></div>` : steps.map(([n, c], i) => `<div class="${i === active && steps.length > 1 ? "on" : ""}"><b>${money(ghs(c))}</b><span>${steps[i + 1] ? `${n} to ${steps[i + 1][0] - 1}` : `${n} or more`} ${p.unit || "pieces"}</span></div>`).join("");
-  $("colourName").textContent = colour;
-  for (const b of $("product").querySelectorAll("[data-colour]")) {
-    b.setAttribute("aria-pressed", b.dataset.colour === colour);
-    const n = picks().reduce((s, x) => s + (x.sel[0] === b.dataset.colour ? x.n : 0), 0), badge = b.querySelector("b");
-    badge.hidden = !n; badge.textContent = n;
+  $("tiers").innerHTML = priced(p) ? `<div class="on"><b>${cardPrice(p)}</b></div>` : steps.map(([n, c], i) => `<div class="${i === active && steps.length > 1 ? "on" : ""}"><b>${vague(p) ? "From " : ""}${money(ghs(c))}</b>${steps.length > 1 ? `<span>${steps[i + 1] ? `${n} to ${steps[i + 1][0] - 1}` : `${n} or more`} ${p.unit || "pieces"}</span>` : ""}</div>`).join("");
+  for (const e of $("product").querySelectorAll("[data-label]")) e.textContent = sel[Number(e.dataset.label)];
+  for (const b of $("product").querySelectorAll("[data-pick]")) {
+    const [n, i] = b.dataset.pick.split(":").map(Number), v = optsOf(p)[n].values[i];
+    b.setAttribute("aria-pressed", sel[n] === v);
+    const total = picks().reduce((s, x) => s + (x.sel[n] === v ? x.n : 0), 0), badge = b.querySelector("b");
+    badge.hidden = !total; badge.textContent = total;
   }
   for (const e of $("rows").querySelectorAll("[data-each]")) e.textContent = money(ghs(unitCny(p, e.dataset.each.split("|"), all || minQty(p))));
   const sum = picks().reduce((s, x) => s + ghs(unitCny(p, x.sel, all)) * x.n, 0), need = minQty(p) - all;
-  $("summary").innerHTML = `${now ? `<ul>${picks().map((x) => `<li>${esc(x.sel.join(", "))} <b>x${x.n}</b></li>`).join("")}</ul>` : ""}
-    <div class="tot"><span>${now} selected</span><span>${money(sum)}</span></div>
+  $("summary").innerHTML = `${now && optsOf(p).length ? `<ul>${picks().map((x) => `<li>${esc(x.sel.join(", "))} <b>x${x.n}</b></li>`).join("")}</ul>` : ""}
+    <div class="tot"><span>${now} selected</span><span>${now && vague(p) ? "From " : ""}${money(sum)}</span></div>
     ${now && need > 0 ? `<p class="hint">Add ${need} more to reach the supplier minimum of ${units(p)}.</p>` : ""}
     <button class="btn gold" id="addAll"${now && need <= 0 ? "" : " disabled"}>Add to cart</button>
     ${have ? `<p class="hint">${have} already in your cart. <button class="linkish" id="viewCart">View cart</button></p>` : ""}`;
@@ -150,30 +155,36 @@ function update() {
 function setQty(key, n) { page.qty[key] = Math.max(0, Math.min(99999, Math.floor(n) || 0)); }
 $("product").addEventListener("click", (e) => {
   const t = e.target.closest("button"); if (!t || !page) return;
-  if (t.dataset.photo) $("big").src = `${IMG}${t.dataset.photo}_460x460q100.jpg_.webp`;
-  else if (t.dataset.colour) { page.colour = t.dataset.colour; $("big").src = `${IMG}${page.p.pics[page.colour]}_460x460q100.jpg_.webp`; renderRows(); update(); }
-  else if (t.dataset.step) {
-    const [key, d] = t.dataset.step.split(":"); setQty(key, (page.qty[key] || 0) + Number(d));
+  if (t.dataset.photo) $("big").src = t.dataset.photo;
+  else if (t.dataset.pick) {
+    const [n, i] = t.dataset.pick.split(":").map(Number);
+    page.sel[n] = optsOf(page.p)[n].values[i];
+    if (n === 0 && page.p.pics) $("big").src = picFor(page.p, page.sel[0]) || cardImg(page.p);
+    renderRows(); update();
+  } else if (t.dataset.step != null) {
+    const key = t.dataset.step; setQty(key, (page.qty[key] || 0) + Number(t.dataset.d));
     t.parentElement.querySelector("input").value = page.qty[key]; update();
   } else if (t.id === "addAll") {
     for (const x of picks()) {
       const l = cart.find((c) => c.id === page.p.id && (c.sel || []).join("|") === x.sel.join("|"));
-      if (l) l.qty += x.n; else cart.push({ id: page.p.id, qty: x.n, ship: "Air", sel: x.sel });
+      if (l) l.qty += x.n; else cart.push({ id: page.p.id, qty: x.n, ship: "Air", ...(x.sel.length ? { sel: x.sel } : {}) });
     }
     page.qty = {}; save(); renderCart(); renderRows(); update(); renderGrid(); open(true);
   } else if (t.id === "viewCart") open(true);
 });
-$("product").addEventListener("input", (e) => { if (e.target.dataset.key) { setQty(e.target.dataset.key, Number(e.target.value)); update(); } });
+$("product").addEventListener("input", (e) => { if (e.target.dataset.key != null) { setQty(e.target.dataset.key, Number(e.target.value)); update(); } });
 
 // #/p/ID shows one product, anything else shows the shop.
 function route() {
-  const m = location.hash.match(/^#\/p\/(\d+)$/), p = m && item(Number(m[1])), shown = !!(p && p.pics);
+  const m = location.hash.match(/^#\/p\/(\d+)$/), p = m && item(Number(m[1])), shown = !!p, left = !!page;
+  if (shown && !left) shopY = window.scrollY;
   for (const s of document.querySelectorAll("main > section")) s.hidden = (s.id === "product") !== shown;
   open(false);
   if (shown) { openProduct(p); window.scrollTo(0, 0); return; }
   page = null;
   const target = location.hash.length > 1 && !m && $(location.hash.slice(1));
-  if (target) target.scrollIntoView();
+  if (left && location.hash === "#shop" && shopY) window.scrollTo(0, shopY);
+  else if (target) target.scrollIntoView();
 }
 window.addEventListener("hashchange", route);
 
@@ -191,7 +202,7 @@ function renderCart() {
   $("cartCount").textContent = cart.reduce((s, l) => s + l.qty, 0);
   if (!cart.length) { $("cartBody").innerHTML = `<p>Your cart is empty.</p><a class="btn" href="#shop" id="goShop">Browse items</a>`; return; }
   $("cartBody").innerHTML = cart.map((l, i) => { const p = item(l.id), boxes = textBoxes(p); return `
-    <div class="line"><span class="nm">${p.pics ? `<img class="mini" referrerpolicy="no-referrer" alt="" src="${photo(p.pics[l.sel[0]])}">` : ""}${esc(p.name)}</span><span class="pr">${vague(p) ? "From " : ""}${money(unit(l) * l.qty)}</span>${optsOf(p).length ? `<span class="hint">${esc(picked(p, l))}</span>` : ""}${p.tiers ? `<span class="hint">${money(unit(l))} each. ${tierText(p)}</span>` : ""}
+    <div class="line"><span class="nm">${cardImg(p) ? `<img class="mini" referrerpolicy="no-referrer" alt="" src="${esc((p.pics && l.sel && p.pics[l.sel[0]]) ? src(p.pics[l.sel[0]]) : cardImg(p))}">` : ""}${esc(p.name)}</span><span class="pr">${vague(p) ? "From " : ""}${money(unit(l) * l.qty)}</span>${optsOf(p).length ? `<span class="hint">${esc(picked(p, l))}</span>` : ""}${p.tiers ? `<span class="hint">${money(unit(l))} each. ${tierText(p)}</span>` : ""}
       <div class="ctl">
         <span class="qty"><button data-q="${i}:-1" aria-label="Fewer"${l.qty <= 1 || count(l.id) <= minQty(p) ? " disabled" : ""}>&minus;</button><span>${l.qty}</span><button data-q="${i}:1" aria-label="More">+</button></span>
         <label>Ship by <select data-s="${i}"><option${l.ship === "Air" ? " selected" : ""}>Air</option><option${l.ship === "Sea" ? " selected" : ""}>Sea</option></select></label>
