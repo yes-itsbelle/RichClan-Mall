@@ -59,12 +59,11 @@ function renderGrid() {
   const list = P.filter((p) => (cat === "All" || dept(p) === cat) && p.name.toLowerCase().includes(q)).sort((a, b) => rank(a) - rank(b));
   $("grid").innerHTML = list.map((p) => `
     <article class="card">
-      <div class="ph${p.tall ? " tall" : ""}${p.trim ? " trim" : ""}" data-name="${esc(p.name)}">${p.img || p.photo ? `<img loading="lazy" referrerpolicy="no-referrer" alt="${esc(p.name)}" src="${p.photo ? esc(p.photo) : `${IMG}${esc(p.img)}_460x460q100.jpg_.webp`}">` : esc(p.name)}</div>
+      <${p.pics ? `a href="#/p/${p.id}" aria-label="${esc(p.name)}"` : "div"} class="ph${p.tall ? " tall" : ""}${p.trim ? " trim" : ""}" data-name="${esc(p.name)}">${p.img || p.photo ? `<img loading="lazy" referrerpolicy="no-referrer" alt="${esc(p.name)}" src="${p.photo ? esc(p.photo) : `${IMG}${esc(p.img)}_460x460q100.jpg_.webp`}">` : esc(p.name)}</${p.pics ? "a" : "div"}>
       <div class="cb"><span class="cat">${esc(p.cat)}</span><span class="nm">${esc(p.name)}</span>
         <span class="pr">${cardPrice(p)}</span>${p.tiers ? `<span class="sold">Price by quantity. ${tierText(p)}</span>` : ""}${p.min > 1 ? `<span class="sold">Supplier minimum: ${units(p)}</span>` : ""}${vague(p) ? `<span class="sold">Price depends on the version. We confirm it on WhatsApp.</span>` : ""}
         ${S.whatsappNumber ? `<a class="bulk" href="${esc(wa(`Hello RichClan Mall, I would like wholesale pricing for: ${p.name}`))}" target="_blank" rel="noopener">Buying in bulk? Ask for wholesale pricing</a>` : ""}
-        ${optsOf(p).map((o, n) => `<label class="pick">${esc(o.name)}<select data-o="${n}">${o.values.length > 1 ? `<option value="">Choose</option>` : ""}${o.values.map((v) => `<option>${esc(v)}</option>`).join("")}</select></label>`).join("")}
-        <button class="btn add" data-add="${p.id}">${addLabel(p)}</button></div>
+        ${p.pics ? `<a class="btn add" href="#/p/${p.id}">Choose ${esc(optsOf(p).map((o) => o.name.toLowerCase()).join(" and "))}</a>` : optsOf(p).map((o, n) => `<label class="pick">${esc(o.name)}<select data-o="${n}">${o.values.length > 1 ? `<option value="">Choose</option>` : ""}${o.values.map((v) => `<option>${esc(v)}</option>`).join("")}</select></label>`).join("") + `<button class="btn add" data-add="${p.id}">${addLabel(p)}</button>`}</div>
     </article>`).join("");
   $("empty").hidden = list.length > 0;
   for (const img of $("grid").querySelectorAll("img")) img.addEventListener("error", () => { img.parentElement.textContent = img.parentElement.dataset.name; });
@@ -89,6 +88,95 @@ $("grid").addEventListener("click", (e) => {
   save(); renderCart(); b.textContent = "Added"; setTimeout(() => (b.textContent = addLabel(p)), 900);
 });
 
+// ---- product page ----
+// The first option is the colour. The second, if any, gets a quantity box for each value.
+const photo = (img) => `${IMG}${esc(img)}_460x460q100.jpg_.webp`;
+let page = null; // { p, colour, qty: { "Red|M": 2 } }
+const picks = () => Object.entries(page.qty).filter(([, n]) => n > 0).map(([k, n]) => ({ sel: k.split("|"), n }));
+const chosenTotal = () => picks().reduce((s, x) => s + x.n, 0);
+
+function openProduct(p) {
+  page = { p, colour: optsOf(p)[0].values[0], qty: {} };
+  const [colours, second] = optsOf(p);
+  $("product").innerHTML = `
+    <a class="back" href="#shop">&larr; Back to shop</a>
+    <div class="pd">
+      <div class="gal">
+        <div class="thumbs">${[...new Set(p.gallery)].map((g, n) => `<button data-photo="${esc(g)}" aria-label="Photo ${n + 1}"><img referrerpolicy="no-referrer" alt="" src="${photo(g)}"></button>`).join("")}</div>
+        <div class="big"><img id="big" referrerpolicy="no-referrer" alt="${esc(p.name)}" src="${photo(p.pics[page.colour])}"></div>
+      </div>
+      <div class="info">
+        <span class="cat">${esc(p.cat)}</span><h2>${esc(p.name)}</h2>
+        <div class="tiers" id="tiers"></div>
+        ${p.min > 1 ? `<p class="hint">Supplier minimum: ${units(p)}. You can mix choices to reach it.</p>` : ""}
+        <h3>${esc(colours.name)}: <span id="colourName"></span></h3>
+        <div class="swatches">${colours.values.map((v) => `<button class="sw" data-colour="${esc(v)}"><img referrerpolicy="no-referrer" alt="" src="${photo(p.pics[v])}"><span>${esc(v)}</span><b hidden></b></button>`).join("")}</div>
+        <h3>${second ? esc(second.name) : "Quantity"}</h3>
+        <div class="rows" id="rows"></div>
+        <div class="summary" id="summary" aria-live="polite"></div>
+        ${S.whatsappNumber ? `<a class="bulk" href="${esc(wa(`Hello RichClan Mall, I would like wholesale pricing for: ${p.name}`))}" target="_blank" rel="noopener">Buying in bulk? Ask for wholesale pricing</a>` : ""}
+      </div>
+    </div>`;
+  renderRows(); update();
+}
+function renderRows() {
+  const { p, colour } = page, second = optsOf(p)[1];
+  $("rows").innerHTML = (second ? second.values : [null]).map((v) => {
+    const sel = v == null ? [colour] : [colour, v], key = sel.join("|"), name = v ?? colour;
+    if (!sold(p, sel)) return `<div class="row off"><span>${esc(name)}</span><em>Not available in ${esc(colour)}</em></div>`;
+    return `<div class="row"><span>${esc(name)}</span><em data-each="${esc(key)}"></em><span class="qty"><button data-step="${esc(key)}:-1" aria-label="Fewer ${esc(name)}">&minus;</button><input type="number" inputmode="numeric" min="0" data-key="${esc(key)}" value="${page.qty[key] || 0}" aria-label="Quantity of ${esc(name)}"><button data-step="${esc(key)}:1" aria-label="More ${esc(name)}">+</button></span></div>`;
+  }).join("");
+}
+// Refreshes prices, badges and the summary without redrawing the quantity boxes.
+function update() {
+  const { p, colour } = page, have = count(p.id), now = chosenTotal(), all = have + now;
+  const steps = [[minQty(p), p.cny], ...(p.tiers || [])];
+  const active = steps.reduce((best, s, n) => (all >= s[0] ? n : best), 0);
+  $("tiers").innerHTML = priced(p) ? `<div class="on"><b>${cardPrice(p)}</b></div>` : steps.map(([n, c], i) => `<div class="${i === active && steps.length > 1 ? "on" : ""}"><b>${money(ghs(c))}</b><span>${steps[i + 1] ? `${n} to ${steps[i + 1][0] - 1}` : `${n} or more`} ${p.unit || "pieces"}</span></div>`).join("");
+  $("colourName").textContent = colour;
+  for (const b of $("product").querySelectorAll("[data-colour]")) {
+    b.setAttribute("aria-pressed", b.dataset.colour === colour);
+    const n = picks().reduce((s, x) => s + (x.sel[0] === b.dataset.colour ? x.n : 0), 0), badge = b.querySelector("b");
+    badge.hidden = !n; badge.textContent = n;
+  }
+  for (const e of $("rows").querySelectorAll("[data-each]")) e.textContent = money(ghs(unitCny(p, e.dataset.each.split("|"), all || minQty(p))));
+  const sum = picks().reduce((s, x) => s + ghs(unitCny(p, x.sel, all)) * x.n, 0), need = minQty(p) - all;
+  $("summary").innerHTML = `${now ? `<ul>${picks().map((x) => `<li>${esc(x.sel.join(", "))} <b>x${x.n}</b></li>`).join("")}</ul>` : ""}
+    <div class="tot"><span>${now} selected</span><span>${money(sum)}</span></div>
+    ${now && need > 0 ? `<p class="hint">Add ${need} more to reach the supplier minimum of ${units(p)}.</p>` : ""}
+    <button class="btn gold" id="addAll"${now && need <= 0 ? "" : " disabled"}>Add to cart</button>
+    ${have ? `<p class="hint">${have} already in your cart. <button class="linkish" id="viewCart">View cart</button></p>` : ""}`;
+}
+function setQty(key, n) { page.qty[key] = Math.max(0, Math.min(99999, Math.floor(n) || 0)); }
+$("product").addEventListener("click", (e) => {
+  const t = e.target.closest("button"); if (!t || !page) return;
+  if (t.dataset.photo) $("big").src = `${IMG}${t.dataset.photo}_460x460q100.jpg_.webp`;
+  else if (t.dataset.colour) { page.colour = t.dataset.colour; $("big").src = `${IMG}${page.p.pics[page.colour]}_460x460q100.jpg_.webp`; renderRows(); update(); }
+  else if (t.dataset.step) {
+    const [key, d] = t.dataset.step.split(":"); setQty(key, (page.qty[key] || 0) + Number(d));
+    t.parentElement.querySelector("input").value = page.qty[key]; update();
+  } else if (t.id === "addAll") {
+    for (const x of picks()) {
+      const l = cart.find((c) => c.id === page.p.id && (c.sel || []).join("|") === x.sel.join("|"));
+      if (l) l.qty += x.n; else cart.push({ id: page.p.id, qty: x.n, ship: "Air", sel: x.sel });
+    }
+    page.qty = {}; save(); renderCart(); renderRows(); update(); renderGrid(); open(true);
+  } else if (t.id === "viewCart") open(true);
+});
+$("product").addEventListener("input", (e) => { if (e.target.dataset.key) { setQty(e.target.dataset.key, Number(e.target.value)); update(); } });
+
+// #/p/ID shows one product, anything else shows the shop.
+function route() {
+  const m = location.hash.match(/^#\/p\/(\d+)$/), p = m && item(Number(m[1])), shown = !!(p && p.pics);
+  for (const s of document.querySelectorAll("main > section")) s.hidden = (s.id === "product") !== shown;
+  open(false);
+  if (shown) { openProduct(p); window.scrollTo(0, 0); return; }
+  page = null;
+  const target = location.hash.length > 1 && !m && $(location.hash.slice(1));
+  if (target) target.scrollIntoView();
+}
+window.addEventListener("hashchange", route);
+
 // ---- cart ----
 const open = (v) => { $("drawer").hidden = !v; $("scrim").hidden = !v; if (v) renderCart(); };
 $("openCart").onclick = () => open(true);
@@ -103,7 +191,7 @@ function renderCart() {
   $("cartCount").textContent = cart.reduce((s, l) => s + l.qty, 0);
   if (!cart.length) { $("cartBody").innerHTML = `<p>Your cart is empty.</p><a class="btn" href="#shop" id="goShop">Browse items</a>`; return; }
   $("cartBody").innerHTML = cart.map((l, i) => { const p = item(l.id), boxes = textBoxes(p); return `
-    <div class="line"><span class="nm">${esc(p.name)}</span><span class="pr">${vague(p) ? "From " : ""}${money(unit(l) * l.qty)}</span>${optsOf(p).length ? `<span class="hint">${esc(picked(p, l))}</span>` : ""}${p.tiers ? `<span class="hint">${money(unit(l))} each. ${tierText(p)}</span>` : ""}
+    <div class="line"><span class="nm">${p.pics ? `<img class="mini" referrerpolicy="no-referrer" alt="" src="${photo(p.pics[l.sel[0]])}">` : ""}${esc(p.name)}</span><span class="pr">${vague(p) ? "From " : ""}${money(unit(l) * l.qty)}</span>${optsOf(p).length ? `<span class="hint">${esc(picked(p, l))}</span>` : ""}${p.tiers ? `<span class="hint">${money(unit(l))} each. ${tierText(p)}</span>` : ""}
       <div class="ctl">
         <span class="qty"><button data-q="${i}:-1" aria-label="Fewer"${l.qty <= 1 || count(l.id) <= minQty(p) ? " disabled" : ""}>&minus;</button><span>${l.qty}</span><button data-q="${i}:1" aria-label="More">+</button></span>
         <label>Ship by <select data-s="${i}"><option${l.ship === "Air" ? " selected" : ""}>Air</option><option${l.ship === "Sea" ? " selected" : ""}>Sea</option></select></label>
@@ -122,7 +210,7 @@ $("cartBody").addEventListener("click", (e) => {
   if (t.dataset.q) { const [i, d] = t.dataset.q.split(":").map(Number); cart[i].qty = Math.max(1, cart[i].qty + d); }
   else if (t.dataset.r) cart.splice(Number(t.dataset.r), 1);
   else return;
-  save(); renderCart(); renderGrid();
+  save(); renderCart(); renderGrid(); if (page) update();
 });
 $("cartBody").addEventListener("change", (e) => {
   if (e.target.id === "cg") { const d = e.target.value === "Delivery"; $("townBox").hidden = !d; $("ct").required = d; return; }
@@ -164,5 +252,5 @@ $("hours").textContent = $("hours2").textContent = $("hours3").textContent = S.h
 $("where").innerHTML = S.locations.map((l) => esc(l.name)).join("<br>");
 $("places").innerHTML = S.locations.map((l) => `<li><b>${esc(l.name)}</b>${esc(l.detail)}</li>`).join("");
 $("contact").innerHTML = S.whatsappNumber ? `<a href="https://wa.me/${esc(S.whatsappNumber)}">Chat on WhatsApp</a>` : "WhatsApp: coming soon";
-renderChips(); renderGrid(); renderCart();
+renderChips(); renderGrid(); renderCart(); route();
 }
