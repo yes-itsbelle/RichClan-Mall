@@ -32,7 +32,8 @@ let cat = "All", q = "", cart = [];
 
 try { cart = JSON.parse(localStorage.getItem("rc_cart") || "[]").filter((l) => P.some((p) => p.id === l.id)); } catch (e) { cart = []; }
 const item = (id) => P.find((p) => p.id === id);
-cart = cart.filter((l) => optsOf(item(l.id)).every((o, n) => l.sel && o.values.includes(l.sel[n])));
+const sold = (p, sel) => !(p.off || []).includes((sel || []).join("|"));
+cart = cart.filter((l) => optsOf(item(l.id)).every((o, n) => l.sel && o.values.includes(l.sel[n])) && sold(item(l.id), l.sel));
 const count = (id) => cart.reduce((s, l) => s + (l.id === id ? l.qty : 0), 0);
 cart.forEach((l) => { const short = minQty(item(l.id)) - count(l.id); if (short > 0) l.qty += short; });
 const unit = (l) => ghs(unitCny(item(l.id), l.sel, count(l.id)));
@@ -74,7 +75,7 @@ const chosen = (card) => [...card.querySelectorAll("[data-o]")].map((x) => x.val
 $("grid").addEventListener("change", (e) => {
   if (!e.target.dataset.o) return;
   const card = e.target.closest(".card"), p = item(Number(card.querySelector("[data-add]").dataset.add));
-  e.target.setCustomValidity("");
+  card.querySelectorAll("[data-o]").forEach((x) => x.setCustomValidity(""));
   card.querySelector(".pr").textContent = cardPrice(p, chosen(card));
 });
 $("grid").addEventListener("click", (e) => {
@@ -82,6 +83,7 @@ $("grid").addEventListener("click", (e) => {
   const card = b.closest(".card"), p = item(Number(b.dataset.add)), sel = chosen(card);
   const missing = [...card.querySelectorAll("[data-o]")].find((x) => !x.value);
   if (missing) { missing.setCustomValidity(`Please choose a ${optsOf(p)[missing.dataset.o].name.toLowerCase()} first.`); missing.reportValidity(); return; }
+  if (!sold(p, sel)) { const x = card.querySelector('[data-o="1"]'); x.setCustomValidity(`Not sold in ${sel[0]}. Please choose another.`); x.reportValidity(); return; }
   const l = cart.find((x) => x.id === p.id && (x.sel || []).join("|") === sel.join("|")), n = toAdd(p);
   if (l) l.qty += n; else cart.push({ id: p.id, qty: n, ship: "Air", ...(sel.length ? { sel } : {}) });
   save(); renderCart(); b.textContent = "Added"; setTimeout(() => (b.textContent = addLabel(p)), 900);
