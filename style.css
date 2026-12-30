@@ -106,6 +106,12 @@ html{scroll-padding-top:80px}
 .getit{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:32px;margin-top:36px}
 .getit h3{font:700 22px Georgia,serif;margin:0 0 12px}
 .getit p{margin:0 0 12px;max-width:60ch}
+.faq{display:grid;gap:10px}
+.faq details{border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.faq summary{cursor:pointer;padding:16px 18px;font-weight:700}
+.faq p{margin:0;padding:0 18px 16px;color:var(--mute)}
+.faq a{color:var(--em)}
+.tagline{display:inline-block;margin:2px 0 6px;color:#fff}
 .places{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:10px}
 .places b{display:block}
 .qty button:disabled{opacity:.4;cursor:default}
